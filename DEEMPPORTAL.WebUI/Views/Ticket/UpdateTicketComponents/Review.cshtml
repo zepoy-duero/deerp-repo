@@ -53,9 +53,9 @@
                             @* <li class="nav-item">
                                 <a class="nav-link" data-bs-toggle="tab" href="#ReviewReleaseAttachment">Attachments</a>
                             </li> *@
-                            <li class="nav-item">
+                            @* <li class="nav-item">
                                 <a class="nav-link" data-bs-toggle="tab" href="#History">History</a>
-                            </li>
+                            </li> *@
                         </ul>
                         <div id="addCorrContainer" class="d-none">
                             <button type="button" id="addCorrespondenceBtn" class="btn btn-sm btn-outline-danger d-none">
@@ -86,11 +86,11 @@
                                 await Html.RenderPartialAsync("~/Views/Ticket/UpdateTicketComponents/CorrespondenceAttachment.cshtml");
                             }
                         </div> *@
-                        <div class="tab-pane card-body fade" id="History">
+                        @* <div class="tab-pane card-body fade" id="History">
                             @{
                                 await Html.RenderPartialAsync("~/Views/Ticket/UpdateTicketComponents/TicketHistory.cshtml");
                             }
-                        </div>
+                        </div> *@
                     </div>
                 </div>
             </div>

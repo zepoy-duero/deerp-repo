@@ -41,6 +41,7 @@ async function submitLogin(element) {
 
 		const data = await response.json()
 		console.log(data)
+	
 		if (!data.isSuccess) {
 			toastr["error"](`${data.message}`, "Invalid Credentials")
 			return
@@ -48,6 +49,7 @@ async function submitLogin(element) {
 
 		if (!data.is2FAEnabled) {
 			window.location.href = `${data.url}`
+			//window.location.replace(data.url)
 			return
 		}
 

@@ -27,12 +27,14 @@ public class TicketController(ISelectOptionsService selectOptionsService,
       IFetchOnlyOneService fetchOnlyOneService,
       ITicketService ticketService,
       ILoginService loginService,
+      CurrentUser cu,
       IMapper mapper, ILogger<TicketController> logger) : Controller
 {
     private readonly ITicketService _ticketService = ticketService;
     private readonly ISelectOptionsService _selectOptionsService = selectOptionsService;
     private readonly IFetchOnlyOneService _fetchOnlyOneService = fetchOnlyOneService;
     private readonly IMapper _mapper = mapper;
+    private readonly CurrentUser _cu = cu;
     private readonly ILogger<TicketController> _logger = logger;
     private readonly ILoginService _loginService = loginService;
 
@@ -49,7 +51,7 @@ public class TicketController(ISelectOptionsService selectOptionsService,
             return RedirectToAction("Index", "auth/login");
         }
     }
-
+    
     [HttpGet("get-tickets")]
     public async Task<IActionResult> GetAllTicket(int OrgCode, int LocCode,int DeptCode)    
     {
@@ -57,6 +59,14 @@ public class TicketController(ISelectOptionsService selectOptionsService,
         var data = await _ticketService.GetAllTicketAsync(OrgCode, LocCode,DeptCode);
         var mapped = _mapper.Map<IEnumerable<TicketResponse>>(data);
         return Ok(mapped);
+    }
+    [HttpGet("get-dept-manager-name")]
+    public async Task<IActionResult> GetDeptManagerName(int userCode)
+    {
+
+        var dept_manager_name = await _fetchOnlyOneService.GetEmployeeFullNameAsync(userCode);
+
+        return Ok(dept_manager_name);
     }
     [HttpGet("get-filtered-tickets")]
     public async Task<IActionResult> GetFilteredTicket(int UserCode)    
@@ -184,9 +194,9 @@ public class TicketController(ISelectOptionsService selectOptionsService,
         return options;
     }
     [HttpGet("get-type-options")]
-    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptions(int OrgCode, int LocCode, int DeptCode)
+    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptions(int OrgCode, int LocCode, int DeptCode,string IsVisible)
     {
-        var options = await _ticketService.GetTypeOptionsAsync(OrgCode, LocCode, DeptCode);
+        var options = await _ticketService.GetTypeOptionsAsync(OrgCode, LocCode, DeptCode, IsVisible);
         return options;
     }
 
@@ -245,13 +255,16 @@ public class TicketController(ISelectOptionsService selectOptionsService,
     [HttpPost("send-email-notification")]
     public async Task<IActionResult> SendEmailNotification(TicketEmailNotification request)
     {
-        {
             if (!ModelState.IsValid) return BadRequest(ModelState);
           
             var emailReceipt = await _ticketService.SendEmailNotificationAsync(request);
             return Ok(emailReceipt);
-        }
     }
-       
+    [HttpGet("claims")]
+    public IActionResult GetClaims()
+    {
+        var claims = User.Claims.Select(c => new { c.Type, c.Value });
+        return Ok(claims);
+    }
 }
 

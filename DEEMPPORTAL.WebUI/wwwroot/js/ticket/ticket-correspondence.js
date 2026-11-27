@@ -1,9 +1,12 @@
-﻿var correspondence = null
+﻿
+var correspondence = null
 var correspondenceAction = 'create';
 var correspondenceIdSelected = null;
 var isFileDuplicated = false;
 
+
 function bindCorrespondenceHandlers() {
+
     $("#clearUserCorrespondenceBtn").on('click', function () {
         $("#userCorrespondenceField").val("");
         $("#userCorrespondenceAttachmentSelectedFileContainer").empty()
@@ -21,7 +24,7 @@ function bindCorrespondenceHandlers() {
     $("#ticketCorrespondenceOffcanvas").on('show.bs.offcanvas', async function () {
         let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
         console.log(ticketCorrespondences)
-        renderDevCorrespondence(ticketCorrespondences);
+        await renderDevCorrespondence(ticketCorrespondences);
        
     });
 
@@ -62,7 +65,7 @@ function bindCorrespondenceHandlers() {
                     $("#internalCorrespondenceField").val("");
 
                     let internalCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'Internal');
-                    renderInternalCorrespondence(internalCorrespondences);
+                    await renderInternalCorrespondence(internalCorrespondences);
                     enableSubmitCorrBtn("#postInternalCorrespondenceBtn");
                 }
             }
@@ -117,7 +120,7 @@ function bindCorrespondenceHandlers() {
                     $("#devCorrespondenceAttachmentSelectedFileContainer").empty();
                     let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
 
-                    renderDevCorrespondence(ticketCorrespondences);
+                    await renderDevCorrespondence(ticketCorrespondences);
                     enableSubmitCorrBtn("#postDevCorrespondenceBtn")
                 }
             }
@@ -174,11 +177,12 @@ function bindCorrespondenceHandlers() {
                     // Clear textarea and refresh list
               
                     $("#userCorrespondenceField").val("");
-                    $("#correspondenceAttachmentSelectedFileContainer").empty();
+                 
 
                     let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
-                    renderUserCorrespondence(ticketCorrespondences);
+                    await renderUserCorrespondence(ticketCorrespondences);
                     enableSubmitCorrBtn("#postUserCorrespondenceBtn")
+                    $("#userCorrespondenceAttachmentSelectedFileContainer").empty();
                 }
             }
 
@@ -216,9 +220,7 @@ function bindCorrespondenceHandlers() {
     });
     $("#addUserCorrespondenceAttachmentBtn").on('click', function (event) {
         event.preventDefault()
-        selectedFiles = [];
-        $("#correspondenceAttachmentInput").trigger('click');
-       
+        $("#correspondenceAttachmentInput").trigger('click')
        
     }); 
     $("#addInternalCorrespondenceAttachmentBtn").on('click', function (event) {
@@ -236,8 +238,54 @@ function bindCorrespondenceHandlers() {
        
     }); 
     //event listener that triggers when user selected file attachments
+    $("#correspondenceAttachmentInput").on("change", function (e) {
+        let isDuplicated = false;
+        activeFileSelectorEl = $("#userCorrespondenceAttachmentSelectedFileContainer");
+        //activeFileSelectorEl.empty();
+        selectedAttachmentList = ''
+        if (e.target.files.length > 10) {
+            alert(`Please select not more than 10 files`);
+            return;
+        }
+        const filesArray = Array.from(e.target.files);
+
+
+        const validated = validateAttachmentFiles(filesArray)
+        if (!validated.valid) {
+            toastr.error(`Invalid files selected`, "Error: Not allowed");
+            return;
+        }
+
+        //return;
+        if (filesArray.length >= 1) {
+            for (let i = 0; i < filesArray.length; i++) {
+                console.log(checkIfDuplicateFile(filesArray[i]))
+                console.log(filesArray[i])
+                console.log(selectedFiles)
+                if (!isValidFileSize(filesArray[i])) {
+                    toastr.error(`Please select a file under 2MB`, "Error");
+                    continue;
+                }
+                else if (checkIfDuplicateFile(filesArray[i])) {
+                    toastr.error(`The file named ${filesArray[i].name} already selected`, "Error");
+                    isDuplicated = true
+                    continue;
+                } else {
+                    selectedFiles.push(filesArray[i])
+                    renderFilePreview(filesArray[i])
+                    //attachmentList += renderCorrAttachmentFile(file)
+
+                    //renderCorrAttachmentFile(filesArray[i], i)
+                }
+            }
+        }
+        //$("#userCorrespondenceAttachmentSelectedFileContainer").append(selectedAttachmentList);
+        //handleFiles(filesArray)
+
+    })
     $("#devCorrespondenceAttachmentInput").on("change", function (e) {
         let attachmentList = "";
+        activeFileSelectorEl = $("#devCorrespondenceAttachmentSelectedFileContainer");
         let isDuplicated = false;
         if (e.target.files.length > 10) {
             alert(`Please select not more than 10 files`);
@@ -254,66 +302,34 @@ function bindCorrespondenceHandlers() {
        
         //return;
         if (filesArray.length >= 1) {
-            for (let file of filesArray) {
-                if (!isValidFileSize(file)) {
+            for (let i = 0; i < filesArray.length; i++) {
+                console.log(checkIfDuplicateFile(filesArray[i]))
+                console.log(filesArray[i])
+                console.log(selectedFiles)
+                if (!isValidFileSize(filesArray[i])) {
                     toastr.error(`Please select a file under 2MB`, "Error");
                     continue;
                 }
-                else if (checkIfDuplicateFile(file)) {
-                    toastr.error(`The file named ${file.name} already selected`, "Error");
+                else if (checkIfDuplicateFile(filesArray[i])) {
+                    toastr.error(`The file named ${filesArray[i].name} already selected`, "Error");
                     isDuplicated = true
                     continue;
                 } else {
-                    selectedFiles.push(file)
-                   
+                    selectedFiles.push(filesArray[i])
+                    renderFilePreview(filesArray[i])
                     //attachmentList += renderCorrAttachmentFile(file)
-                    $("#devCorrespondenceAttachmentSelectedFileContainer").append(renderSelectedAttachment(file));
+                    //$("#devCorrespondenceAttachmentSelectedFileContainer").append(renderCorrAttachmentFile(file, index));
                 }
             }
           
         }
         //$("#devCorrespondenceAttachmentSelectedFileContainer").append(attachmentList);
     })
-    $("#correspondenceAttachmentInput").on("change", function (e) {
-        let isDuplicated = false;
-        let attachmentList = "";
-        if (e.target.files.length > 10) {
-            alert(`Please select not more than 10 files`);
-            return;
-        }
-        const filesArray = Array.from(e.target.files);
-      
-        
-        const validated = validateAttachmentFiles(filesArray)
-        if (!validated.valid) {
-            toastr.error(`Invalid files selected`, "Error: Not allowed");
-            return;
-        }
-       
-        //return;
-        if (filesArray.length >= 1) {
-            for (let file of filesArray) {
-                if (!isValidFileSize(file)) {
-                    toastr.error(`Please select a file under 2MB`, "Error");
-                    continue;
-                }
-                else if (checkIfDuplicateFile(file)) {
-                    toastr.error(`The file named ${file.name} already selected`, "Error");
-                    isDuplicated = true
-                    continue;
-                } else {
-                    selectedFiles.push(file)
-                    //attachmentList += renderCorrAttachmentFile(file)
-                    $("#userCorrespondenceAttachmentSelectedFileContainer").append(renderSelectedAttachment(file));
-                }
-            }
-        }
-        console.log(attachmentList)
-        
-    })
+   
     $("#internalCorrespondenceAttachmentInput").on("change", function (e) {
         let isDuplicated = false;
         let attachmentList = "";
+        activeFileSelectorEl = $("#internalCorrespondenceAttachmentSelectedFileContainer");
         if (e.target.files.length > 10) {
             alert(`Please select not more than 10 files`);
             return;
@@ -329,31 +345,72 @@ function bindCorrespondenceHandlers() {
        
         //return;
         if (filesArray.length >= 1) {
-            for (let file of filesArray) {
-                if (!isValidFileSize(file)) {
+            for (let i = 0; i < filesArray.length; i++) {
+                console.log(checkIfDuplicateFile(filesArray[i]))
+                console.log(filesArray[i])
+                console.log(selectedFiles)
+                if (!isValidFileSize(filesArray[i])) {
                     toastr.error(`Please select a file under 2MB`, "Error");
                     continue;
                 }
-                else if (checkIfDuplicateFile(file)) {
-                    toastr.error(`The file named ${file.name} already selected`, "Error");
+                else if (checkIfDuplicateFile(filesArray[i])) {
+                    toastr.error(`The file named ${filesArray[i].name} already selected`, "Error");
                     isDuplicated = true
                     continue;
                 } else {
-                    selectedFiles.push(file)
+                    selectedFiles.push(filesArray[i])
+                    renderFilePreview(filesArray[i])
                     //attachmentList += renderCorrAttachmentFile(file)
-                    $("#internalCorrespondenceAttachmentSelectedFileContainer").append(renderSelectedAttachment(file));
+                    //$("#internalCorrespondenceAttachmentSelectedFileContainer").append(renderCorrAttachmentFile(file,index));
                 }
             }
       
         }
        
     })
-    
-}
+    $("#corrAttachmentDropZone").on("click", (e) => {
+        const fileInput = document.getElementById('correspondenceAttachmentInput');
+        try {
+            fileInput.showPicker(); // Opens the native OS file picker
+        } catch (error) {
+            console.error("Picker could not be opened:", error);
+        }
 
+    });
+    $("#corrAttachmentDropZone").on("dragover", (e) => {
+        e.preventDefault();
+        corrAttachmentDropZone.classList.add("dragover");
+    });
+
+    $("#corrAttachmentDropZone").on("dragleave", () => {
+        corrAttachmentDropZone.classList.remove("dragover");
+    });
+
+    $("#corrAttachmentDropZone").on("drop", (e) => {
+        e.preventDefault();
+        corrAttachmentDropZone.classList.remove("dragover");
+        handleFiles(e.dataTransfer.files);
+    });
+    $("#ticketCorrespondenceOffcanvas").on("shown.bs.offcanvas", function () {
+        
+        scrollToNewestCorr();
+        
+    })
+}
+function scrollToNewestCorr() {
+    const offcanvasEl = document.getElementById('ticketCorrespondenceOffcanvas');
+    const scrollableBody = offcanvasEl.querySelector('.card-body');
+    console.log(scrollableBody.scrollHeight)
+    if (scrollableBody) {
+        scrollableBody.scrollTo({
+            top: scrollableBody.scrollHeight,
+            behavior: 'smooth' // Change to 'instant' if you want no animation on open
+        });
+    }
+}
 async function loadUserCorrespondence() {
     let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
-    renderUserCorrespondence(ticketCorrespondences);
+    await renderUserCorrespondence(ticketCorrespondences);
 }
 function failedCorrespondenceAlert(errorMsg) {
     toastr.error("Message: " + errorMsg, "Error");
@@ -473,9 +530,15 @@ async function updateCorrespondence(param) {
         }
     });
 }
-function renderUserCorrespondence(correspondences) {
+// Wrap inside an async function
+async function renderUserCorrespondence(correspondences) {
     const $userCorrespondence = $('#userCorrespondenceContainer');
     $userCorrespondence.empty();
+    // 1. Fetch all attachments in parallel while preserving array order
+    const attachmentLists = await Promise.all(
+        correspondences.map(item => getCorrespondenceAttachmentList(item.CorrespondenceId))
+    );
+
     if (!correspondences || correspondences.length === 0) {
 
         $userCorrespondence.append(`
@@ -486,178 +549,189 @@ function renderUserCorrespondence(correspondences) {
         `);
 
     } else {
-        $.each(correspondences, async function (index, item) {
-        
-            //GET CORRESPONDENCE 
+        // 2. Append to the DOM sequentially in the exact order
+        correspondences.forEach((item, index) => {
+       
+            const attachmentsHtml = attachmentLists[index];
+    
             if (item.CreatedByCode === CurrentUser.USER_CODE) {
                 $userCorrespondence.append(`
-                 <!-- Normal User Message -->
+                <!-- Normal User Message -->
                 <div class="d-flex msg-customer mb-4 align-items-start">
                     <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
                         <i class="bi bi-person-fill"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                      
-                        <div class="p-3 rounded-2 bg-main-75 text-white text-wrap shadow-sm msg-bubble text-start ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
+                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
                         </div>
-                         <div class="d-flex flex-row">
-                            ${await getCorrespondenceAttachmentList(item.CorrespondenceId)}
-                         </div>
                     </div>
-                </div>`);
-            
+                </div>
+            `);
             } else {
                 $userCorrespondence.append(`
                 <!-- Dept Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start">   
-                    <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                         <i class="bi bi-headset"></i>
+                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
+                     <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                        <div class="p-3 rounded-2 bg-white text-main text-wrap shadow-sm msg-bubble ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
+                         <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main-75 text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
                         </div>
-                          <div class="d-flex flex-row">
-                            ${ await getCorrespondenceAttachmentList(item.CorrespondenceId) }
-                           </div>
                     </div>
-                </div>`);
-                
+                   
+                </div>
+            `);
             }
         });
     }
 }
-function renderDevCorrespondence(correspondences) {
+
+async function renderDevCorrespondence(correspondences) {
     const $devCorrespondence = $('#devCorrespondenceContainer');
     $devCorrespondence.empty();
+    // 1. Fetch all attachments in parallel while preserving array order
+    const attachmentLists = await Promise.all(
+        correspondences.map(item => getCorrespondenceAttachmentList(item.CorrespondenceId))
+    );
+
     if (!correspondences || correspondences.length === 0) {
+
         $devCorrespondence.append(`
             <div class="text-center text-muted py-5">
                 <i class="bi bi-chat-square-text fs-1 d-block mb-2"></i>
                 <div>No correspondence yet.</div>
-            </div>`);
-    } else {
-        $.each(correspondences, async function (index, item) {
+            </div>
+        `);
 
-            //GET CORRESPONDENCE 
+    } else {
+        // 2. Append to the DOM sequentially in the exact order
+        correspondences.forEach((item, index) => {
+
+            const attachmentsHtml = attachmentLists[index];
+
             if (item.CreatedByCode === CurrentUser.USER_CODE) {
                 $devCorrespondence.append(`
-                 <!-- Normal User Message -->
+                <!-- Normal User Message -->
                 <div class="d-flex msg-customer mb-4 align-items-start">
                     <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
                         <i class="bi bi-person-fill"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                       <div class="p-3 rounded-2 bg-main text-white text-wrap shadow-sm msg-bubble text-start ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
+                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
                         </div>
-                       <div class="d-flex flex-row">
-                            ${await getCorrespondenceAttachmentList(item.CorrespondenceId)}
-                      </div>
                     </div>
-                </div>`);
-
+                </div>
+            `);
             } else {
                 $devCorrespondence.append(`
                 <!-- Dept Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start">
-                   
-                    <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                         <i class="bi bi-headset"></i>
+                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
+                     <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                        <div class="p-3 rounded-2 bg-white text-main text-wrap shadow-sm msg-bubble text-start ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
-                        </div>
+                         <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main-75 text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
                         <div class="d-flex flex-row">
-                        ${await getCorrespondenceAttachmentList(item.CorrespondenceId)}
+                            ${attachmentsHtml}
                         </div>
                     </div>
-                </div>`);
-
+                   
+                </div>
+            `);
             }
         });
     }
 }
-function renderInternalCorrespondence(correspondences) {
+async function renderInternalCorrespondence(correspondences) {
     const $internalCorrespondenceContainer =  $('#internalCorrespondenceContainer');
 
     $internalCorrespondenceContainer.empty();
 
+    // 1. Fetch all attachments in parallel while preserving array order
+    const attachmentLists = await Promise.all(
+        correspondences.map(item => getCorrespondenceAttachmentList(item.CorrespondenceId))
+    );
+
     if (!correspondences || correspondences.length === 0) {
+
         $internalCorrespondenceContainer.append(`
             <div class="text-center text-muted py-5">
                 <i class="bi bi-chat-square-text fs-1 d-block mb-2"></i>
                 <div>No correspondence yet.</div>
-            </div>`);
+            </div>
+        `);
+
     } else {
-        $.each(correspondences, async function (index, item) {
-            let attachmentList = await getCorrespondenceAttachmentList(item.CorrespondenceId);
-            //GET CORRESPONDENCE 
+        // 2. Append to the DOM sequentially in the exact order
+        correspondences.forEach((item, index) => {
+
+            const attachmentsHtml = attachmentLists[index];
+
             if (item.CreatedByCode === CurrentUser.USER_CODE) {
                 $internalCorrespondenceContainer.append(`
-                 <!-- Normal User Message -->
+                <!-- Normal User Message -->
+              
                 <div class="d-flex msg-customer mb-4 align-items-start">
                     <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
                         <i class="bi bi-person-fill"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                         <textarea class="form-control-plaintext p-3 rounded-2 bg-main text-white text-wrap shadow-sm msg-bubble text-start ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
-                        </textarea>
-                         <div class="d-flex flex-row">
-                            ${attachmentList}
-                      </div>
+                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
+                        </div>
                     </div>
-                </div>`);
-
+                </div>
+            `);
             } else {
                 $internalCorrespondenceContainer.append(`
                 <!-- Dept Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start w-75">
-                   
-                    <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                         <i class="bi bi-headset"></i>
+                <!-- Dept Message -->
+                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
+                     <div class="avatar bg-white text-main rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
                     </div>
-                    <div class="flex-grow-1">
+                    <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
                             <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
-                        <textarea class="form-control-plaintext p-3 rounded-2 bg-white text-main text-wrap shadow-sm msg-bubble text-start ms-auto" style="white-space: pre-wrap !important;">
-                         ${item.Message}
-                        </textarea>
+                         <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
                         <div class="d-flex flex-row">
-                        ${attachmentList}
+                            ${attachmentsHtml}
                         </div>
                     </div>
-                </div>`);
-
+                   
+                </div>
+            `);
             }
         });
-        $internalCorrespondenceContainer.scrollTop($internalCorrespondenceContainer.scrollHeight);
-     
     }
 }
 async function getTicketCorrespondence(ticketId, correspondenceType) {
@@ -714,60 +788,60 @@ async function uploadCorrespondenceAttachments(CorrespondenceId) {
     }
 }
 function renderSelectedAttachment(file) {
-    console.log(file)
-    const fileItem = document.createElement("div");
-    fileItem.className = "file-preview-item";
-    fileItem.setAttribute('type', 'button');
- 
+        console.log(file)
+        const fileItem = document.createElement("div");
+        fileItem.className = "file-preview-item";
+        fileItem.setAttribute('type', 'button');
+        //fileItem.setAttribute('onclick', 'showPreview(event)');
 
-    const fileInfo = document.createElement("div");
-    fileInfo.className = "file-info p-3";
+        const fileInfo = document.createElement("div");
+        fileInfo.className = "file-info";
 
-    // File Icon or Thumbnail
-    let iconElement;
+        // File Icon or Thumbnail
+        let iconElement;
 
-    if (file.type === "image/png") {
-        iconElement = document.createElement("img");
-        iconElement.className = "file-icon";
-        if (activeAttachmentContainer == 'add') {
-            iconElement.src = URL.createObjectURL(file);
+        if (file.type === "image/png") {
+            iconElement = document.createElement("img");
+            iconElement.className = "file-icon";
+            if (activeAttachmentContainer == 'add') {
+                iconElement.src = URL.createObjectURL(file);
+            } else {
+                iconElement.src = file.url;
+            }
+
         } else {
-            iconElement.src = file.url;
+            iconElement = document.createElement("img");
+            iconElement.className = "file-icon";
+
+            if (file.type === "application/pdf") {
+                iconElement.src = "https://cdn-icons-png.flaticon.com/512/337/337946.png";
+            } else {
+                iconElement.src = "https://cdn-icons-png.flaticon.com/512/732/732220.png";
+            }
         }
 
-    } else {
-        iconElement = document.createElement("img");
-        iconElement.className = "file-icon";
+        const fileName = document.createElement("div");
+        console.log(fileName)
+        fileName.innerHTML = `
+                <div><strong>${file.name}</strong></div>
+                <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
+            `;
 
-        if (file.type === "application/pdf") {
-            iconElement.src = "https://cdn-icons-png.flaticon.com/512/337/337946.png";
-        } else {
-            iconElement.src = "https://cdn-icons-png.flaticon.com/512/732/732220.png";
-        }
-    }
+        fileInfo.appendChild(iconElement);
+        fileInfo.appendChild(fileName);
 
-    const fileName = document.createElement("div");
-    console.log(fileName)
-    fileName.innerHTML = `
-            <div><strong>${file.name}</strong></div>
-            <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
-        `;
+        // Remove Button
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "btn btn-sm btn-outline-danger";
+        removeBtn.innerText = "Remove";
 
-    fileInfo.appendChild(iconElement);
-    fileInfo.appendChild(fileName);
+        removeBtn.addEventListener("click", () => {
+            selectedFiles = selectedFiles.filter((f) => f !== file);
+            fileItem.remove();
+        });
 
-    // Remove Button
-    const removeBtn = document.createElement("button");
-    removeBtn.className = "btn btn-sm btn-outline-danger";
-    removeBtn.innerText = "Remove";
-
-    removeBtn.addEventListener("click", () => {
-        selectedFiles = selectedFiles.filter((f) => f !== file);
-        fileItem.remove();
-    });
-
-    fileItem.appendChild(fileInfo);
-    fileItem.appendChild(removeBtn);
+        fileItem.appendChild(fileInfo);
+        fileItem.appendChild(removeBtn);
 
     return fileItem;
 }
@@ -779,7 +853,7 @@ async function getCorrespondenceAttachmentList(CorrespondenceId) {
     if (corrAttachments.length >= 1) {
         corrAttachments.forEach(function (i) {
             let imgThumbnail = '';
-            console.log(i)
+            
             if (i.FileExtension.trim() === 'pdf') imgThumbnail = `img/pdf-icon.png`;
             else if (i.FileExtension.trim() === 'xlsx' || i.FileExtension === 'xls') imgThumbnail = `img/excel-icon.png`;
             else if (i.FileExtension.trim() === 'docs') imgThumbnail = `img/docs-icon.png`;
@@ -804,9 +878,7 @@ async function getCorrespondenceAttachmentList(CorrespondenceId) {
         });
 
     }
-    else {
-        attachmentList += `<div class="caption text-muted">No attachment</div>`
-    }
+    
     
     return attachmentList;
 }
@@ -969,133 +1041,135 @@ function formatMessage(message) {
         .replace(/\n/g, '<br>');
 }
 function formatCorrespondenceDate(dateValue) {
-
-    if (!dateValue) {
-        return '';
-    }
-
-    const date = new Date(dateValue);
-
-    if (isNaN(date.getTime())) {
-        return dateValue;
-    }
-
-    return date.toLocaleString([], {
-        month: 'short',
-        day: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    });
-}
-function renderCorrAttachmentFile(i) {
-    let fileAttachment = ''
-
-    let imgThumbnail = '';
-    console.log(i)
-    if (i.name.split('.').pop() === 'pdf') imgThumbnail = `img/pdf-icon.png`;
-    else if (i.name.split('.').pop() === 'xlsx' || i.name.split('.').pop() === 'xls') imgThumbnail = `img/excel-icon.png`;
-    else if (i.name.split('.').pop() === 'docs') imgThumbnail = `img/docs-icon.png`;
-    else if (i.name.split('.').pop() === 'txt') imgThumbnail = `img/textfile-icon.png`;
-    else {
-        imgThumbnail = `img/image-icon.png`;
-    }
-    fileAttachment = `<div class="mt-2 me-2 d-flex align-items-center bg-white border rounded p-1 shadow-sm w-25"> 
-                <div class="bg-light text-secondary rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"> 
-                    <img class="file-icon" style="width: 25px;height:25px;" src="${imgThumbnail}"> 
-                </div> 
-                <div class="flex-grow-1 text-start w-75 ms-2"> 
-                    <div style="cursor: pointer;" class="text-decoration-underline d-block text-truncate text-small fw-bold text-main" onclick="viewCorrespondenceAttachment(${i.AttachmentId})"> 
-                        ${i.name} 
-                        <div class="text-muted" style="font-size: 8px !important;">
-                        ${i.size} KB 
-                    </div> 
-                    </div> 
-                    
-                </div>
-                
-            </div>`;
-
-
-    return fileAttachment;
-
-    //console.log(file)
-    //const fileItem = document.createElement("div");
-    //fileItem.className = "file-preview-item py-2 m-1 w-100";
-    //fileItem.setAttribute('type', 'button');
-    ////fileItem.setAttribute('onclick', 'showPreview(event)');
-
-    //const fileInfo = document.createElement("div");
-    //fileInfo.className = "file-info";
-
-    //// File Icon or Thumbnail
-    //let iconElement;
-
-    //if (file.type === "image/png") {
-    //    iconElement = document.createElement("img");
-    //    iconElement.className = "file-icon";
-    //    if (activeAttachmentContainer == 'add') {
-    //        iconElement.src = URL.createObjectURL(file);
-    //    } else {
-    //        iconElement.src = file.url;
-    //    }
-
-    //} else {
-    //    iconElement = document.createElement("img");
-    //    iconElement.className = "file-icon";
-
-    //    if (file.type === "application/pdf") {
-    //        iconElement.src = "https://cdn-icons-png.flaticon.com/512/337/337946.png";
-    //    } else {
-    //        iconElement.src = "https://cdn-icons-png.flaticon.com/512/732/732220.png";
-    //    }
+    console.log(dateValue)
+    return moment(dateValue).format('LLL');
+    //if (!dateValue) {
+    //    return '';
     //}
 
-    //const fileName = document.createElement("div");
-    //console.log(fileName)
-    //fileName.innerHTML = `
-    //        <div><strong>${file.name}</strong></div>
-    //        <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
-    //    `;
+    //const date = new Date(dateValue);
 
-    //fileInfo.appendChild(iconElement);
-    //fileInfo.appendChild(fileName);
+    //if (isNaN(date.getTime())) {
+    //    return dateValue;
+    //}
 
-    //// Remove Button
-    //const removeBtn = document.createElement("button");
-    //removeBtn.className = "btn btn-sm btn-outline-danger";
-    //removeBtn.innerText = "Remove";
-
-    //removeBtn.addEventListener("click", () => {
-    //    selectedFiles = selectedFiles.filter((f) => f !== file);
-    //    fileItem.remove();
+    //return date.toLocaleString([], {
+    //    month: 'short',
+    //    day: '2-digit',
+    //    year: 'numeric',
+    //    hour: '2-digit',
+    //    minute: '2-digit'
     //});
-
-
-    //fileItem.appendChild(fileInfo);
-    //fileItem.appendChild(removeBtn);
-    //console.log(fileItem)
-    //return fileItem;
 }
-//function renderCorrAttachmentFile(i,index) {
+//function renderCorrAttachmentFile(file) {
    
-//    return `<div class="mt-2 me-2 d-flex align-items-center bg-white border rounded p-1 shadow-sm w-50 position-relative">
-//                <div class="bg-light text-secondary rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-//                    <img class="file-icon" style="width: 25px;height:25px;"
-//                         src="img/excel-icon.png">
-//                </div>
-//                <div class="flex-grow-1 text-start w-75">
-//                    <div style="cursor: pointer;"
-//                         class="text-decoration-underline d-block text-truncate text-small fw-bold text-main">
-//                        ${i.name}
-//                    </div>
-//                    <div class="text-muted" style="font-size: 8px !important;">
-//                        ${i.size} KB
-//                    </div>
-//                </div>
-//                 <button type="button" class="btn btn-close btn-danger position-absolute top-0 end-0 m-2" aria-label="Close" onclick="removeAttachment(${index})"></button>
-//            </div>`;
+//    let fileAttachment = ''
+//    const $userAttachmentContainer = document.getElementById('userCorrespondenceAttachmentSelectedFileContainer');
+//    let imgThumbnail = '';
+   
+//    if (file.name.split('.').pop() === 'pdf') imgThumbnail = `img/pdf-icon.png`;
+//    else if (file.name.split('.').pop() === 'xlsx' || file.name.split('.').pop() === 'xls') imgThumbnail = `img/excel-icon.png`;
+//    else if (file.name.split('.').pop() === 'docs') imgThumbnail = `img/docs-icon.png`;
+//    else if (file.name.split('.').pop() === 'txt') imgThumbnail = `img/textfile-icon.png`;
+//    else {
+//        imgThumbnail = `img/image-icon.png`;
+//    }
+//    const fileItem = document.createElement("div");
+//    fileItem.className = "file-preview-item";
+//    //fileItem.setAttribute('type', 'button');
+//    //fileItem.setAttribute('onclick', 'showPreview(event)');
+
+//    const fileInfo = document.createElement("div");
+//    fileInfo.className = "file-info";
+
+//    // File Icon or Thumbnail
+//    let iconElement;
+//    iconElement = document.createElement("img");
+//    iconElement.className = "file-icon";
+//    iconElement.src = imgThumbnail;
+    
+
+//    const fileName = document.createElement("div");
+//    console.log(fileName)
+//    fileName.className = 'p-0 g-0'
+//    fileName.innerHTML = `
+//            <strong>${file.name}</strong>
+//            <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
+//        `;
+
+//    fileInfo.appendChild(iconElement);
+//    fileInfo.appendChild(fileName);
+
+//    // Remove Button
+//    const removeBtn = document.createElement("button");
+//    removeBtn.className = "btn btn-sm btn-outline-danger";
+//    removeBtn.innerText = "Remove";
+
+//    removeBtn.addEventListener("click", () => {
+//        selectedFiles = selectedFiles.filter((f) => f !== file);
+//        fileItem.remove();
+//    });
+
+//    fileItem.appendChild(fileInfo);
+//    fileItem.appendChild(removeBtn);
+
+//    console.log(JSON.stringify(fileItem))
+//    $userAttachmentContainer.appendChild(fileItem)
+
 //}
+function renderCorrAttachmentFile(i, index) {
+ 
+
+
+        
+            let imgThumbnail = '';
+            console.log(i.type)
+            if (i.type.trim() === 'pdf') imgThumbnail = `img/pdf-icon.png`;
+            else if (i.type.trim() === 'xlsx' || i.type === 'xls') imgThumbnail = `img/excel-icon.png`;
+            else if (i.type.trim() === 'docs') imgThumbnail = `img/docs-icon.png`;
+            else if (i.type.trim() === 'txt') imgThumbnail = `img/textfile-icon.png`;
+            else {
+                imgThumbnail = `img/image-icon.png`;
+    }
+    selectedAttachmentList += ` <div class="file-preview-item p-2 position-relative" data-attachment-id="${index}">
+                                 <button type="button"
+                                      class="btn-close position-absolute top-0 start-100 translate-middle bg-danger border border-light rounded-circle p-2"
+                                      aria-label="Remove file"
+                                     onclick="this.parentElement.remove()">
+                             </button>
+                                <div class="file-info">
+
+                                    <img class="file-icon" src="${imgThumbnail}">
+
+                                    <div class="p-2">
+                                        <div title="${i.name}" style="cursor: pointer; max-width: auto !important;" class="d-block text-decoration-underline fw-bold small text-primary text-truncate">
+
+                                           ${i.name}
+
+                                        </div>
+                                        <small class="text-muted text-small mt-0">${(i.size / 1024).toFixed(2)}KB</small>
+                                    </div>
+                                </div>
+                                
+                            </div>`
+    
+            //selectedAttachmentList += `<div class="mt-2 me-2 col-3 align-items-center bg-white border rounded p-1 w-50 shadow-sm position-relative"> 
+            //                   
+            //<div class="bg-light text-secondary rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            //        <img class="file-icon" style="width: 25px;height:25px;" src="${imgThumbnail}"> 
+            //    </div> 
+            //    <div class="flex-grow-1 text-start w-75 ms-2"> 
+            //        <div style="cursor: pointer;" class="text-decoration-underline d-block text-truncate small fw-bold text-main mb-0"> 
+            //            ${i.name} 
+            //        </div> 
+            //        <small class="text-muted mt-0"> 
+            //            ${(i.size / 1024).toFixed(2) } KB 
+            //        </small> 
+            //    </div>
+                
+            //</div>`;
+   
+}
 function handleCorrAttachmentFiles(files) {
     let attachmentList = '';
     for (let file of files) {
@@ -1132,3 +1206,7 @@ function loadingSubmitCorrBtn(btnSelector) {
 function enableSubmitCorrBtn(btnSelector) {
     $(btnSelector).prop('disabled', false).empty().append('Post');
 }
+//function removeSelectedAttachment(){
+//    selectedFiles = selectedFiles.filter((f) => f !== file);
+//    fileItem.remove();
+//}

@@ -12,6 +12,7 @@ let gLibraryInformationCode = 0
 let gOrgCode = 1
 
 $(async function () {
+    CurrentUser = await getCurrentUser();
   await loadOrganization()
   await displayLibraryInformation()
 })
@@ -312,7 +313,7 @@ async function loadOrganization() {
 
   if (totalCount > 0) {
     for (let i = 0; i < data.length; i++) {
-        if (data[i].VALUE == 1) {
+        if (data[i].VALUE == CurrentUser.ORG_CODE) {
             options += `<option selected value="${data[i].VALUE}">${data[i].TEXT}</option>`
         } else {
             options += `<option value="${data[i].VALUE}">${data[i].TEXT}</option>`
@@ -320,7 +321,7 @@ async function loadOrganization() {
     }
   }
 
-  $("#selOrgCode, .selOrgCode").empty().append(options);
+    $("#selOrgCode, .selOrgCode").empty().append(options).val(CurrentUser.ORG_CODE).trigger("change");
 }
 
 function setFormDisabled(bool = true) {

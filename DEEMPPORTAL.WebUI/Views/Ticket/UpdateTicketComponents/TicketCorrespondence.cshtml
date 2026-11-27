@@ -1,9 +1,4 @@
-﻿<button type="button"
-        data-bs-toggle="offcanvas"
-        data-bs-target="#ticketCorrespondenceOffcanvas"
-        data-bs-tooltip="tooltip" title="Ticket Correspondence"
-        id="showTicketCorrBtn"
-        class="btn btn-sm btn-primary rounded-top">
+﻿<button type="button" data-bs-toggle="offcanvas" data-bs-target="#ticketCorrespondenceOffcanvas" data-bs-tooltip="tooltip" title="Ticket Correspondence" id="showTicketCorrBtn" class="btn btn-sm btn-primary rounded-top">
     User Correspondence <i class="bi bi-chat-left-text-fill ms-2"></i>
 </button>
 
@@ -12,24 +7,26 @@
         <h5 class="offcanvas-title small fw-bold" id="offcanvasExampleLabel">User Correspondence</h5>
         <button type="button" class="btn-close btn-close-white text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
     </div>
-    <div class="offcanvas-body">
-        <div class="card h-100">
-            <div class="card-body bg-light bg-opacity-50 p-4">
-                <div id="devCorrespondenceAlert" class=" d-none">
-                </div>
-                <div id="devCorrespondenceContainer" style="max-height: 75% !important; overflow-y: scroll">
 
+    <!-- 1. Prevent outer offcanvas-body from scrolling -->
+    <div class="offcanvas-body overflow-hidden">
+        <!-- 2. Ensure card is a flex-column taking 100% height -->
+        <div class="card d-flex flex-column h-100">
+
+            <!-- 3. Put overflow-y-auto directly on card-body and set min-height: 0 -->
+            <div class="card-body bg-light bg-opacity-50 p-4 mb-2" style="max-height:100% !important;overflow-y:scroll !important;">
+                <div id="devCorrespondenceAlert" class="d-none"></div>
+                <!-- 4. Removed max-height and overflow-y here so it expands naturally inside card-body -->
+                <div id="devCorrespondenceContainer" >
                     <div class="d-flex msg-customer mb-4 align-items-start placeholder-glow" aria-hidden="true">
                         <!-- Avatar Skeleton -->
                         <div class="avatar bg-secondary rounded-circle me-3 placeholder" style="width: 40px; height: 40px; min-width: 40px;"></div>
-
                         <div class="flex-grow-1">
                             <!-- Header Info Skeleton (Name and Time) -->
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="placeholder col-4 col-md-3"></span>
                                 <span class="placeholder col-2 col-md-1"></span>
                             </div>
-
                             <!-- Message Box Skeleton -->
                             <div class="corr-msg p-3 bg-white border shadow-sm small d-flex flex-column gap-2">
                                 <span class="placeholder col-11"></span>
@@ -41,14 +38,12 @@
                     <div class="d-flex msg-customer mb-4 align-items-start placeholder-glow" aria-hidden="true">
                         <!-- Avatar Skeleton -->
                         <div class="avatar bg-secondary rounded-circle me-3 placeholder" style="width: 40px; height: 40px; min-width: 40px;"></div>
-
                         <div class="flex-grow-1">
                             <!-- Header Info Skeleton (Name and Time) -->
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="placeholder col-4 col-md-3"></span>
                                 <span class="placeholder col-2 col-md-1"></span>
                             </div>
-
                             <!-- Message Box Skeleton -->
                             <div class="corr-msg p-3 bg-white border shadow-sm small d-flex flex-column gap-2">
                                 <span class="placeholder col-11"></span>
@@ -60,14 +55,12 @@
                     <div class="d-flex msg-customer mb-4 align-items-start placeholder-glow" aria-hidden="true">
                         <!-- Avatar Skeleton -->
                         <div class="avatar bg-secondary rounded-circle me-3 placeholder" style="width: 40px; height: 40px; min-width: 40px;"></div>
-
                         <div class="flex-grow-1">
                             <!-- Header Info Skeleton (Name and Time) -->
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="placeholder col-4 col-md-3"></span>
                                 <span class="placeholder col-2 col-md-1"></span>
                             </div>
-
                             <!-- Message Box Skeleton -->
                             <div class="corr-msg p-3 bg-white border shadow-sm small d-flex flex-column gap-2">
                                 <span class="placeholder col-11"></span>
@@ -76,96 +69,53 @@
                             </div>
                         </div>
                     </div>
-
-                    @*       <!-- Normal User Message -->
-                <div class="d-flex msg-customer mb-4 align-items-start">
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">John Doe <span class="text-muted font-monospace fw-normal">(Employee)</span></span>
-                            <span class="text-muted small">10:15 AM</span>
-                        </div>
-                        <div class="corr-msg p-3 bg-white border shadow-sm small fw-normal">
-                            Hi support team, I've been trying to log into my profile on the employee portal for the past two hours but keep getting a "500 Internal Server Error". I have cleared my browser cache and tried a different browser, but the issue persists. Could you please check this out?
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Internal Note (Optional Component) -->
-                <div class="d-flex justify-content-center mb-4 d-none">
-                    <div class="bg-warning bg-opacity-25 border border-warning text-warning-dark p-2 rounded small px-4 text-center w-100" style="max-width: 90%;">
-                        <i class="bi bi-sticky me-2"></i><strong>Internal Note:</strong> Checked server logs. DB connection pool peak reached. (Visible only to staff)
-                    </div>
-                </div>
-
-                <!-- Agent Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
-                    <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-headset"></i>
-                    </div>
-                    <div class="flex-grow-1 text-end">
-                        <div class="d-flex justify-content-between align-items-center mb-1 flex-row-reverse">
-                            <span class="fw-bold small text-dark">Sarah Jenkins <span class="text-primary font-monospace fw-normal">(MIS dev)</span></span>
-                            <span class="text-muted small">10:42 AM</span>
-                        </div>
-                        <div class="p-3 bg-main text-white shadow-sm msg-bubble text-start ms-auto">
-                            Hello John, thank you for reaching out. We apologize for the inconvenience. Our technical team is currently investigating a temporary database optimization issue affecting a subset of users. I will update you as soon as this is resolved.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Customer Message -->
-                <div class="d-flex msg-customer mb-0 align-items-start">
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
-                    <div class="flex-grow-1">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">John Doe <span class="text-muted font-monospace fw-normal">(Employee)</span></span>
-                            <span class="text-muted small">10:45 AM</span>
-                        </div>
-                        <div class="p-3 bg-white border shadow-sm msg-bubble text-secondary">
-                            Thanks for the quick response, Sarah! I appreciate the update. I will await your confirmation before trying again.
-                        </div>
-
-                        <!-- Attachment Component Inserted Here -->
-                        <div class="mt-2 d-flex align-items-center bg-white border rounded p-2 shadow-sm" style="max-width: 300px;">
-                            <div class="bg-light text-secondary rounded p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
-                                <i class="bi bi-file-earmark-text-fill fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 overflow-hidden">
-                                <div class="text-truncate small fw-bold text-dark">error_log_screenshot.png</div>
-                                <div class="text-muted extra-small" style="font-size: 0.75rem;">2.4 MB</div>
-                            </div>
-                            <a href="#" class="btn btn-link btn-sm text-secondary p-1" title="Download">
-                                <i class="bi bi-download"></i>
-                            </a>
-                        </div>
-
-                    </div>
-                </div>*@
                 </div>
             </div>
-            <div class="card-footer p-4 bottom-0 position-sticky bg-white border-top">
-                <!-- Main wrapper containing both the textarea and the attached files -->
 
-                <div class="flex-grow-1 mb-2">
+            <!-- 5. Removed bottom-0 and position-sticky; flex-shrink-0 keeps it locked at the bottom -->
+            @* <div class="card-footer p-4 flex-shrink-0 bg-white border-top">
+                <!-- Main wrapper containing both the textarea and the attached files -->
+                
                     <!-- Textarea input field -->
                     <textarea id="devCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
                     <!-- File input element (Hidden) -->
                     <input id="devCorrespondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
-                    <div class="d-flex flex-column" id="devCorrespondenceAttachmentSelectedFileContainer"></div>
+                    <div class="card">
+                        <div class="d-flex flex-column" id="devCorrespondenceAttachmentSelectedFileContainer"></div>
+                    </div>
+               
 
+                <!-- Action Buttons Row -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <button type="button" id="addDevCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
+                            <i class="bi bi-paperclip me-1"></i>ADD ATTACHMENT
+                        </button>
+                    </div>
+                    <div class="ms-auto">
+                        <button type="button" id="clearDevCorrespondenceBtn" class="btn btn-danger btn-sm me-2">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Clear
+                        </button>
+                        <button id="postDevCorrespondenceBtn" type="button" class="btn btn-main btn-sm">
+                            <i class="bi bi-send me-2"></i>Post
+                        </button>
+                    </div>
                 </div>
-
+            </div> *@
+            <div class="card-footer p-4 bottom-0 position-sticky bg-white border-top">
+                <!-- Main wrapper containing both the textarea and the attached files -->
+                <!-- Textarea input field -->
+                <textarea id="devCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
+                <!-- File input element (Hidden) -->
+                <input id="devCorrespondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
+                <div class="card">
+                    <div class="d-flex flex-column" id="devCorrespondenceAttachmentSelectedFileContainer"></div>
+                </div>
 
 
                 <!-- Action Buttons Row -->
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <!-- Attachment button moved next to actions or bottom-left depending on your design logic -->
                         <button type="button" id="addDevCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
                             <i class="bi bi-paperclip me-1"></i>ADD ATTACHMENT
                         </button>
@@ -182,6 +132,5 @@
 
             </div>
         </div>
-        
     </div>
 </div>

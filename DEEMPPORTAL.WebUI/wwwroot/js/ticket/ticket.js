@@ -5,9 +5,11 @@ const homeUrl = "/home";
 const attachmentsPreviewContainer = $("#attachmentsPreviewContainer");
 const previewContainer = document.getElementById("previewContainer");
 const dropZone = document.getElementById("dropZone");
+const corrAttachmentDropZone = document.getElementById("corrAttachmentDropZone");
 const $editTicketModal = $("#editTicketModal");
 const $UserEditTicketModal = $("#UserEditTicketModal");
 const confirmationDialog = document.getElementById("confirmationDialog");
+
 var selectedTicket = null;
 let isEditingRequestedBy = false;
 let selectedFiles = [];
@@ -46,20 +48,27 @@ const inputSelectors = [
     "#TicketSubject"
 ];
 
-let CurrentUser = null;
+
 let UserAssignee = null;
 const ticketsTable = $("#ticketsTable");
 //var exampleTriggerEl = document.getElementById('AttachmentTooltip');
 //var tooltip = bootstrap.Tooltip.getOrCreateInstance(exampleTriggerEl)
 //var formData = new FormData();
-
+var activeModal = 'create-ticket';
+var selectedAttachmentList = '';
+var activeFileSelectorEl = null;
+var claims = null;
+//let CurrentUser = null;
 $(async function () {  
    
     ticketsTable.bootstrapTable('showLoading');
     selectedFiles = [];
     let userData = await fetch(`/home/getUserDetails`);
+    
     CurrentUser = await userData.json();
     console.log(CurrentUser)
+    
+    claims = await $.get("MyTickets/claims");
     
     await getAllTicket();
     bindEventHandlers();
@@ -101,7 +110,8 @@ $(async function () {
 function createManagerApprovalStatusOptions() {
 
     let options = `<option selected value="0">⏳ Pending</option>
-                                <option value="1">✅ Approved</option>`;
+                                <option value="1">✅ Approved</option>
+                                <option value="2">❌ Rejected</option>`;
     $("#approveByManager").empty().append(options)
 }
 async function getOrganizationOptions() {
@@ -245,7 +255,7 @@ function showTicketAttachmentList(attachments) {
                         </button>
                        </div>
                       <div class="btn-group me-2" role="group" aria-label="Third group" title="remove attachment">
-                           <button onclick="deleteAttachment(${i.AttachmentId})"  type="button" class="btn btn-sm btn-danger">
+                           <button onclick="deleteTicketAttachment(${i.AttachmentId})"  type="button" class="btn btn-sm btn-danger">
                               <i class="bi bi-trash"></i>
                             </button>
                       </div>
@@ -521,23 +531,28 @@ async function getStatusOptions(OrgCode, LocCode, DeptCode) {
     $("#statusCode").empty().append(options);
     $("#filterStatus").append(options);
 }
-async function getTypeOptions(OrgCode, LocCode, DeptCode) {
+async function getTypeOptions(OrgCode, LocCode, DeptCode,) {
+    let IsVisible = (activeModal == 'create-ticket') ? 'Y' : 'N'
   let typeOptions = await $.get(`${gBaseUrl}/get-type-options`, {
     OrgCode,
     LocCode,
-    DeptCode,
+      DeptCode,
+    IsVisible
   });
     let options = "";
     let listOptions = "";
+    console.log(IsVisible)
+    //ONLY SHOW LIMITED OPTION TO THE USER
+   
 
-  typeOptions.forEach(function (i) {
-      options += `<option value="${i.VALUE}"> ${i.TEXT} </option>`;
-      listOptions += `<li onclick="tasktypeSelected(event)" class="dropdown-item text-truncate" data-value="${i.VALUE}">${i.TEXT}</li>`;
-  });
-    $("#typeList").empty().append(listOptions);
-    $("#TaskTypeCode").empty().append(options);
-    
-    //$("#filterType").empty().append(options);
+        typeOptions.forEach(function (i) {
+            options += `<option value="${i.VALUE}"> ${i.TEXT} </option>`;
+            listOptions += `<li onclick="tasktypeSelected(event)" class="dropdown-item text-truncate" data-value="${i.VALUE}">${i.TEXT}</li>`;    
+        });
+        
+      
+        $("#typeList").empty().append(listOptions);
+        $("#TaskTypeCode").empty().append(options);
 }
 async function getAllTicket() {
    
@@ -623,6 +638,7 @@ function insertNewRow(response) {
         ticketsTable.bootstrapTable('check', 0)
     }
 async function getCreateTicketSelectOptions() {
+    activeModal = 'create-ticket';
     try {
         await getOrganizationOptions();
         //await getLocationOptions($("#SelectTicketOrganization").val());
@@ -635,9 +651,18 @@ async function getCreateTicketSelectOptions() {
    
 } 
 
-async function resetTicketDescription() {
-   
-    $('#TicketDescription').summernote({
+function resetTicketDescription() {
+    const $editor = $('#TicketDescription');
+
+    // Destroy existing instance if resetting an already-active editor
+    if ($editor.next('.note-editor').length) {
+        $editor.summernote('destroy');
+    }
+
+    // Clear underlying textarea value before re-initializing
+    $editor.val('');
+
+    $editor.summernote({
         disableDragAndDrop: true,
         height: 150,
         focus: false,
@@ -650,22 +675,25 @@ async function resetTicketDescription() {
             ['color', ['color']],
             ['para', ['ul', 'ol', 'paragraph']],
             ['height', ['height']]
-            //['insert', ['link', 'picture', 'video']],
         ],
-
+        callbacks: {
+            onInit: function () {
+                // Safely apply default line-height once the editor is ready
+                $editor.summernote('lineHeight', 0.2);
+            }
+        }
     });
-    setTimeout(function () {
-        $('.dropdown-line-height .dropdown-item[data-value="0.2"]').trigger('click');
-    }, 100);
-  
-    $("#summernoteInvalidFeedback").removeClass('d-none').addClass('d-none')
+
+    $('#summernoteInvalidFeedback').addClass('d-none');
+
     return 1;
 }
+
 
 async function resetCreateTicketForm() {
     await getCreateTicketSelectOptions();
     selectedFiles = [];
-    $('#TicketDescription').summernote('code', '');
+    //$('#TicketDescription').summernote('code', '');
     $("#createTicketForm").removeClass('was-validated').trigger('reset');
     $("#TaskTypeCode").removeClass("is-valid").removeClass("is-invalid");
     $("#select-organization").removeClass("is-valid").removeClass("is-invalid");
@@ -677,30 +705,30 @@ async function resetCreateTicketForm() {
     $("#RequestedByName").empty().append(CurrentUser.EMP_NAME);
     $("#RequestedDate").empty().append(moment(CurrentUser.DATE_TODAY).format("DD-MM-YYYY"));
     $("#TicketAttachments").val(null);
-    //resetTicketDescription();
+    resetTicketDescription();
     //$("#summernoteInvalidFeedback").removeClass('d-none').addClass('d-none')
     $("#previewContainer").empty();
-    $('#TicketDescription').summernote({
-        disableDragAndDrop: true,
-        height: 150,
-        focus: false,
-        lang: 'en-US',
-        lineHeights: ['0.2', '0.3', '0.4', '0.5', '0.6', '0.8', '1.0', '1.2', '1.4', '1.5', '2.0', '3.0'],
-        toolbar: [
-            ['font', ['bold', 'underline', 'clear']],
-            ['fontname', ['fontname']],
-            ['fontsize', ['fontsize']],
-            ['color', ['color']],
-            ['para', ['ul', 'ol', 'paragraph']],
-            ['height', ['height']]
-            //['insert', ['link', 'picture', 'video']],
-        ],
+    //$('#TicketDescription').summernote({
+    //    disableDragAndDrop: true,
+    //    height: 150,
+    //    focus: false,
+    //    lang: 'en-US',
+    //    lineHeights: ['0.2', '0.3', '0.4', '0.5', '0.6', '0.8', '1.0', '1.2', '1.4', '1.5', '2.0', '3.0'],
+    //    toolbar: [
+    //        ['font', ['bold', 'underline', 'clear']],
+    //        ['fontname', ['fontname']],
+    //        ['fontsize', ['fontsize']],
+    //        ['color', ['color']],
+    //        ['para', ['ul', 'ol', 'paragraph']],
+    //        ['height', ['height']]
+    //        //['insert', ['link', 'picture', 'video']],
+    //    ],
 
-    });
-    setTimeout(function () {
-        $('.dropdown-line-height .dropdown-item[data-value="0.2"]').trigger('click');
-    }, 100);
-
+    //});
+    //setTimeout(function () {
+    //    $('.dropdown-line-height .dropdown-item[data-value="0.2"]').trigger('click');
+    //}, 100);
+    //$("#TicketDescription").summernote('lineHeight', 0.2);
     $("#summernoteInvalidFeedback").removeClass('d-none').addClass('d-none')
     $("#TicketSubject").trigger('focus');
     enableSubmitButton()
@@ -1437,11 +1465,11 @@ function renderFilePreview(file) {
     if (file.type === "image/png") {
         iconElement = document.createElement("img");
         iconElement.className = "file-icon";
-        if (activeAttachmentContainer == 'add') {
+        //if (activeAttachmentContainer == 'add') {
             iconElement.src = URL.createObjectURL(file);
-        } else {
-            iconElement.src = file.url;
-        }
+        //} else {
+        //    iconElement.src = file.url;
+        //}
 
     } else {
         iconElement = document.createElement("img");
@@ -1477,8 +1505,9 @@ function renderFilePreview(file) {
     fileItem.appendChild(fileInfo);
     fileItem.appendChild(removeBtn);
 
-    if (activeAttachmentContainer == 'add') previewContainer.appendChild(fileItem);
-    else attachmentsPreviewContainer.append(fileItem);
+    //if (activeAttachmentContainer == 'add') previewContainer.appendChild(fileItem);
+    //else attachmentsPreviewContainer.append(fileItem);
+    activeFileSelectorEl.append(fileItem);
 }
 function handleFiles(files) {
     for (let file of files) {
@@ -1486,8 +1515,6 @@ function handleFiles(files) {
             alert(`Invalid file type: ${file.name}`);
             continue;
         }
-
-        selectedFiles.push(file);
         renderFilePreview(file);
     }
 

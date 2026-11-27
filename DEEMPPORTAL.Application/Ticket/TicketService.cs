@@ -63,13 +63,17 @@ public class TicketService(ITicketRepository ticketRepository,
     {
         return await _ticketRepository.GetStatusOptionsAsync(OrgCode, LocCode, DeptCode);
     }
-    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode)
+    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode, string IsVisible)
     {
-        return await _ticketRepository.GetTypeOptionsAsync(OrgCode, LocCode, DeptCode);
+        return await _ticketRepository.GetTypeOptionsAsync(OrgCode, LocCode, DeptCode, IsVisible);
     }
     public async Task<bool> SendEmailNotificationAsync(TicketEmailNotification request)
     {
         return await _ticketRepository.SendEmailNotificationAsync(request);
+    }
+    public async Task<bool> SendManagementEmailNotificationAsync(EmailNotificationParams request)
+    {
+        return await _ticketRepository.SendManagementEmailNotificationAsync(request);
     }
     public async Task<TicketResponse> UpdateTicketAsync(UpdateTicketParams ticket)
     {

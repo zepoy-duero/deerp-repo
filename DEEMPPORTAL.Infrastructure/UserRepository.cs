@@ -18,10 +18,12 @@ public class UserRepository(ConnectionPool cp, CurrentUser cu) : IUserRepository
 
         await conn.OpenAsync();
 
-        const string storedProcedure = "dbo.CLOUD_v1_ERP_USER_sel";
+        const string storedProcedure = "dbo.TEST_CLOUD_v1_ERP_USER_sel";
+        //const string storedProcedure = "dbo.CLOUD_v1_ERP_USER_sel";
         var parameters = new
         {
             orgCode = orgCode,
+            currentUsername = _cu.UserName,
             SEARCH_PARAM = searchParam,
             PNO = pageNo
         };

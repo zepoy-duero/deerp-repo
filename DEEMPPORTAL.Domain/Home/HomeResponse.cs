@@ -3,8 +3,12 @@ namespace DEEMPPORTAL.Domain.Home;
 
 public class HomeResponse
 {
+	public int? ORG_CODE { get; set; } 
 	public DateTime DATE_TODAY { get; set; } 
     public int USER_CODE { get; set; }
+    
+
+    public string USER_NAME { get; set; } = string.Empty;
     public string EMP_NAME { get; set; } = string.Empty;
 	public string EMP_POSITION { get; set; } = string.Empty;
 	public string DEPT_NAME { get; set; } = string.Empty;

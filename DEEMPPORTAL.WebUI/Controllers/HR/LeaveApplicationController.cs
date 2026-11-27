@@ -40,10 +40,10 @@ public class LeaveApplicationController(
   }
 
   [Authorize]
-  [HttpGet("getTotalLeaveCountByEmployee")]
-  public async Task<IActionResult> GetTotalLeaveCountByEmployee()
+  [HttpGet("getTotalLeaveCountByEmployee/{orgCode:int}")]
+  public async Task<IActionResult> GetTotalLeaveCountByEmployee(int orgCode)
   {
-    var results = await _leaveApplicationService.GetTotalLeaveCountByEmployeeAsync();
+    var results = await _leaveApplicationService.GetTotalLeaveCountByEmployeeAsync(orgCode);
 
     return Ok(results);
   }
@@ -59,16 +59,16 @@ public class LeaveApplicationController(
     return Ok(results);
   }
 
-  [Authorize]
-  [HttpGet("getTotalUserPerDepartment")]
-  public async Task<IActionResult> GetTotalUserPerDepartment()
-  {
-    var results = await _leaveApplicationService.GetTotalUserPerDepartmentCountAsync();
+    [Authorize]
+    [HttpGet("getTotalUserPerDepartment/{orgCode:int}")]
+    public async Task<IActionResult> GetTotalUserPerDepartment(int orgCode)
+    {
+        var results = await _leaveApplicationService.GetTotalUserPerDepartmentCountAsync(orgCode);
 
-    return Ok(results);
-  }
+        return Ok(results);
+    }
 
-  [Authorize]
+    [Authorize]
   [HttpGet("getUserEmailId")]
   public async Task<IActionResult> GetUserEmailId()
   {
@@ -115,6 +115,7 @@ public class LeaveApplicationController(
   [Authorize]
   [HttpGet("getAllLeaveApplicationsByEmployee")]
   public async Task<IActionResult> GetAllLeaveApplicationByEmployee(
+      int orgCode,
     string searchParam
     , string filterType
     , string filterValue
@@ -122,6 +123,7 @@ public class LeaveApplicationController(
   {
 
     var results = await _leaveApplicationService.GetLeaveApplicationRequestsByEmployeeAsync(
+    orgCode,
       searchParam
       , filterType
       , filterValue
@@ -149,10 +151,10 @@ public class LeaveApplicationController(
   }
 
   [Authorize]
-  [HttpGet("getLeaveApplicationForManagerApproval")]
-  public async Task<IActionResult> GetLeaveApplicationForManagerApproval()
+  [HttpGet("getLeaveApplicationForManagerApproval/{orgCode:int}")]
+  public async Task<IActionResult> GetLeaveApplicationForManagerApproval(int orgCode)
   {
-    var results = await _leaveApplicationService.GetLeaveApplicationForManagerApproval();
+    var results = await _leaveApplicationService.GetLeaveApplicationForManagerApproval(orgCode);
 
     return Ok(results);
   }

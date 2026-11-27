@@ -7,8 +7,8 @@ public interface ILeaveApplicationRepository
 {
     Task<LeaveResumptionDetailsResponse> GetLeaveResumptionDateAsync(int? userCode);
     Task<LeaveSummaryResponse> GetTotalLeaveCountByDepartmentAsync();
-    Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync();
-    Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync();
+    Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync(int orgCode);
+    Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync(int orgCode);
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsAsync();
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByDepartmentAsync(
       string searchParam,
@@ -16,7 +16,7 @@ public interface ILeaveApplicationRepository
       string filterValue,
       int pageNo);
 
-    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(
+    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(int orgCode, 
       string searchParam,
       string filterType,
       string filterValue,
@@ -24,7 +24,7 @@ public interface ILeaveApplicationRepository
 
     Task<LeaveApplicationResponse> GetLeaveApplicationRequestAsync(int leaveApplicationCode);
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForResumption();
-    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval();
+    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval(int orgCode);
 
     Task<int> UpdSertLeaveApplicationAsync(
       DataTable dt,

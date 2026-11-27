@@ -10,7 +10,17 @@ public class LoginController(ILoginService loginService) : Controller
 	private readonly ILoginService _loginService = loginService;
 
 	[HttpGet("")]
-	public IActionResult Index() => View();
+	public IActionResult Index() {
+		if (User?.Identity?.IsAuthenticated ?? false)
+		{
+            return RedirectToAction("Index","Home");
+        }
+		else
+		{
+            return View();
+        }
+			
+	}
 
 	[HttpPost("authenticate")]
 	[ValidateAntiForgeryToken]

@@ -18,8 +18,9 @@ namespace DEEMPPORTAL.Application.Ticket
         Task<IEnumerable<TicketSelectOptions>> GetTicketDepartmentOptionsAsync(int OrgCode, int LocCode);
         Task<IEnumerable<TicketSelectOptions>> GetDurationUnitOptionsAsync();
         Task<IEnumerable<TicketSelectOptions>> GetStatusOptionsAsync(int OrgCode, int LocCode, int DeptCode);
-        Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode);
+        Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode, string IsVisible);
         Task<bool> SendEmailNotificationAsync(TicketEmailNotification request);
+        Task<bool> SendManagementEmailNotificationAsync(EmailNotificationParams request);
         Task<TicketResponse> UpdateTicketAsync(UpdateTicketParams ticket);
 
         Task<IEnumerable<TicketAttachmentsResponse>> GetTicketAttachmentsAsync(int ticketId);

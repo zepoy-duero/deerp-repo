@@ -12,8 +12,11 @@ let gLibraryInformationCode = 0
 let gOrgCode = 1
 
 $(async function () {
+
+    CurrentUser = await getCurrentUser();
     await loadOrganization()
     await displayLibraryInformation()
+   
 })
 
 $(document).on("change", "#selOrgCode", async function () {
@@ -309,13 +312,15 @@ async function deleteAttachment(libraryAttachmentCode) {
 }
 
 async function loadOrganization() {
+    //let userData = await fetch("/home/getUserDetails")
+    //let loggedInUser = await userData.json()
     const data = await $.get(`${gBaseUrl}/getAllOrganizations`)
     const totalCount = data.length
     let options = "";
 
     if (totalCount > 0) {
         for (let i = 0; i < data.length; i++) {
-            if (data[i].VALUE == 1) {
+            if (data[i].VALUE == CurrentUser.ORG_CODE) {
                 options += `<option selected value="${data[i].VALUE}">${data[i].TEXT}</option>`
             } else {
                 options += `<option value="${data[i].VALUE}">${data[i].TEXT}</option>`
@@ -323,7 +328,7 @@ async function loadOrganization() {
         }
     }
 
-    $("#selOrgCode, .selOrgCode").empty().append(options);
+    $("#selOrgCode, .selOrgCode").empty().append(options).val(CurrentUser.ORG_CODE).trigger("change");
 }
 
 function setFormDisabled(bool = true) {

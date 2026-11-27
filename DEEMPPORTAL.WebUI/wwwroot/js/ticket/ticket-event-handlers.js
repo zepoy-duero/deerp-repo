@@ -139,17 +139,18 @@
     })
 
     $("#openCreateTicketModal").on("click", async function (event) {
+        activeModal = 'create-ticket';
         activeAttachmentContainer = 'add';
         selectedFiles = []
         resetCreateTicketForm();
         $("#createTicketModal").modal('show');
        
     });
-    $("#createTicketModal").on('hide.bs.modal', function () {
+    $("#createTicketModal").on('hidden.bs.modal', function () {
         resetCreateTicketForm();
     })
     $("#TicketAttachments").on("change", function (e) {
-        
+        activeFileSelectorEl = $("#previewContainer");
         let isDuplicated = false;
         if (e.target.files.length > 10) {
             alert(`Please select not more than 10 files`);
@@ -202,7 +203,7 @@
                     toastr.error(`Please select a file under 2MB`, "Error");
                     continue;
                 }
-                console.log(checkIfDuplicateFile(file))
+       
                 if (checkIfDuplicateFile(file)) {
                     toastr.error(`The file named ${file.name} already selected`, "Error");
                     isDuplicated = true
@@ -462,8 +463,12 @@
     });
       
     ticketsTable.on('click-row.bs.table', async function (e, row, $element, field) {
+        
+        console.log(claims)
         console.log(CurrentUser.USER_ROLE.includes("Consultant"))
+        selectedAttachmentList = '';
         //return;
+        console.log(claims)
         if (CurrentUser.USER_ROLE.includes("Management")
             || CurrentUser.USER_ROLE.includes("Manager")
             || CurrentUser.USER_ROLE.includes("Admin")) {
@@ -474,6 +479,7 @@
    
         //{
         selectedFiles = [];
+        activeModal = 'edit-ticket'
         activeAttachmentContainer = 'edit';
 
         selectedTicket = row;
@@ -693,10 +699,11 @@ async function setUserRequestFormValue(row) {
             //['insert', ['link', 'picture', 'video']],
         ],
     });
-   
+    $("#editTicketDescription").summernote('lineHeight', 0.2);
     $("#editTicketDescription").summernote('code', row.TicketDescription);
     
     $("#editTicketDescription").summernote('disable');
+   
 
     //LEFT SIDE OF THE EDIT MODAL
     //EDIT TICKET STATUS
@@ -753,6 +760,8 @@ async function setApprovalsFormValue(row) {
     //APPROVALS
     $("#deptName").val(row.DeptName ? row.DeptName : 'Not yet Updated');
     $("#approveByManager").val(row.ApproveByManager ? 1 : 0);
+    $("#displayDeptMgnrName").text(await $.get(`MyTickets/get-dept-manager-name`,
+        { ORG_CODE: row.ORG_CODE, LOC_CODE: row.LOC_CODE, DEPT_CODE: row.DEPT_CODE }))
     $("#isManagementApproval").prop('checked', row.IsManagementApproval ? row.IsManagementApproval : 0);
     $("#managerEmailId").val(row.ManagerEmailId ? row.ManagerEmailId : '');
     $("#requestedByEmail").val(row.RequestedByEmail ? row.RequestedByEmail : '');

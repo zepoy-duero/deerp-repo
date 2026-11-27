@@ -1,120 +1,133 @@
 ﻿
 
 <style>
-    /* Custom styles for your classes */
-    .file-preview-item {
+  
+    /* === Wrapper Styles === */
+    #FileUpload {
         display: flex;
-        align-items: left;
-        justify-content: space-between;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
-        padding-right: 1rem;
-        margin-bottom: 0.75rem;
-        background-color: #f8f9fa;
+        justify-content: center;
     }
 
-    .file-info {
+    .file-upload-wrapper {
+        margin: 30px;
+        padding: 4px;
+       
+        border-radius: 10px;
+        background-color: white;
+        line-height: normal;
+    }
+
+    /* === Upload Box === */
+    .upload {
+        margin: 10px;
+        height: 85px;
+        border: 8px dashed #e6f5e9;
         display: flex;
+        justify-content: center;
         align-items: center;
-        gap: 5px;
+        border-radius: 5px;
     }
 
-    .file-icon {
-        width: 25px;
+        .upload p {
+            margin-top: 12px;
+            line-height: 0;
+            font-size: 10px;
+            color: #0c3214;
+            letter-spacing: 1.5px;
+        }
+
+    .upload__button {
+        background-color: #e6f5e9;
+        border-radius: 10px;
+        padding: 0px 8px 0px 10px;
+    }
+
+        .upload__button:hover {
+            cursor: pointer;
+            opacity: 0.8;
+        }
+
+    /* === Uploaded Files === */
+    .uploaded {
+        width: 315px%;
+        margin: 2px;
+        background-color: #e6f5e9;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        height: 50px
+    }
+
+    .file {
+        display: flex;
+        flex-direction: column;
+        
+    }
+
+    .file__name {
+        display: flex;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: baseline;
+        width: 300px;
         height: 25px;
-        object-fit: cover;
-        border-radius: 6px;
+        line-height: -20;
+        color: #0c3214;
+        font-size: 10px;
+        letter-spacing: 1.5px;
+    }
+
+    .fa-times:hover {
+        cursor: pointer;
+        opacity: 0.8;
+    }
+
+    .bi-file-pdf {
+        padding: 15px;
+        font-size: 40px;
+        color: #0c3214;
     }
 </style>
 
 
-<div class="container">
-    <input id="correspondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
+<div class="">
+    <div class="d-flex correspondenceInput mb-4 align-items-start">
+        <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+            <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="flex-grow-1 justify-content-center">
+            @* <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold small text-dark">Jeffvil Duero
+                </span>
+            </div> *@
+            
+         
+                <div class="d-flex flex-column justify-content-center align-item-center">
+                    <textarea id="userCorrespondenceField" style="height: 150px !important;" type="text" class="form-control p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
+                <div id="corrAttachmentDropZone" class="drop-zone pt-2 w-50  align-self-center" style="max-height: 75px !important;">
+                        <i class="bi bi-cloud-upload fs-6"></i>
+                        <p class="extra-small" style="font-size: 12px !important;">
+                            <strong>DRAG &amp; DROP or PASTE Screenshots here or click to browse</strong>
+                        </p>
+                        <input type="file" id="correspondenceAttachmentInput" name="TicketAttachments" hidden="" multiple="" accept=".png,.jpg,.jpeg,.pdf, .txt, .doc, .docx, .xls, .xlsx, .csv">
+                 
+                    <div class="file-upload-wrapper" id="userCorrespondenceAttachmentSelectedFileContainer">
+                      
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+  
+       
+    </div>
+    @* <input id="correspondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
   
 
     <!-- Container where previews will appear -->
-    <div id="attachmentList"></div>
-</div>
+    <div class="" id="userCorrespondenceAttachmentSelectedFileContainer"></div>*@
 
-<script>
-
-
-    function renderSelectedAttachment(file) {
-      const fileItem = document.createElement("div");
-      fileItem.className = "file-preview-item p-2";
-
-      const fileInfo = document.createElement("div");
-      fileInfo.className = "file-info py-3";
-
-      const iconElement = document.createElement("img");
-      iconElement.className = "file-icon";
-      iconElement.alt = file.name || "File attachment";
-
-      let objectUrl = null;
-
-      if (file.type && file.type.startsWith("image/")) {
-        if (file instanceof File || file instanceof Blob) {
-          objectUrl = URL.createObjectURL(file);
-          iconElement.src = objectUrl;
-        } else if (file.url) {
-          iconElement.src = file.url;
-        }
-      } else if (file.type === "application/pdf") {
-        iconElement.src = "https://flaticon.com";
-      } else {
-        iconElement.src = "https://flaticon.com";
-      }
-
-      const fileDetails = document.createElement("div");
-
-      const nameWrapper = document.createElement("div");
-      const nameStrong = document.createElement("strong p-0 m-0");
-      nameStrong.textContent = file.name || "Unnamed file";
-      nameWrapper.appendChild(nameStrong);
-
-      const sizeSmall = document.createElement("small");
-      sizeSmall.className = "text-muted";
-      const fileSizeKB = file.size ? (file.size / 1024).toFixed(2) : "0.00";
-      sizeSmall.textContent = `${fileSizeKB} KB`;
-
-      fileDeatails.className = "h-50"
-      fileDetails.appendChild(nameWrapper);
-      fileDetails.appendChild(sizeSmall);
-
-      fileInfo.appendChild(iconElement);
-      fileInfo.appendChild(fileDetails);
-
-      const removeBtn = document.createElement("button");
-      removeBtn.type = "button";
-      removeBtn.className = "btn btn-sm btn-outline-danger";
-      removeBtn.textContent = "Remove";
-
-      removeBtn.addEventListener("click", () => {
-        selectedFiles = selectedFiles.filter((f) => f !== file);
-        if (objectUrl) {
-          URL.revokeObjectURL(objectUrl);
-        }
-        fileItem.remove();
-      });
-
-      fileItem.appendChild(fileInfo);
-      fileItem.appendChild(removeBtn);
-
-      return fileItem;
-    }
-
-    // Example trigger when files are selected
-    const fileInput = document.getElementById("correspondenceAttachmentInput");
-    const attachmentList = document.getElementById("attachmentList");
-
-    fileInput.addEventListener("change", (event) => {
-      const files = Array.from(event.target.files);
-      files.forEach((file) => {
-        selectedFiles.push(file);
-        const previewCard = renderSelectedAttachment(file);
-        attachmentList.appendChild(previewCard);
-      });
-      fileInput.value = ""; // Reset input so the same file can be re-added if removed
-    });
-</script>
 

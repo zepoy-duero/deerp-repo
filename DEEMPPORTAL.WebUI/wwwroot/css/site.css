@@ -55,10 +55,9 @@ table tbody tr td select, table tbody tr td input[type='text'] {
   color: #fff !important;
 }
 .bg-main-75 {
-  background-color: #002e5a !important;
-  border-color: #0f447e;
-  color: #fff !important;
-  opacity: 0.75;
+    background-color: #f5f7fd !important;
+    border-color: #0f447e;
+    color: #fff !important;
 }
 .btn-main {
     background-color: #002e5a !important;

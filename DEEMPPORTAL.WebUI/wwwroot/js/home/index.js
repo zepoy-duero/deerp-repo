@@ -12,7 +12,8 @@ async function displayUserDetails() {
 	}
 
 	const data = await response.json();
-
+	console.log(data)
+	CurrentUser = data;
 	$("#imgContainer").empty().append(displayImage(data.EMP_PHOTO));
 	$("#empName").html(`${data.EMP_NAME}`)
 	$("#empPosition").html(`${data.EMP_POSITION}`)
@@ -20,6 +21,13 @@ async function displayUserDetails() {
 	$("#empStatus").html(`${data.EMP_STATUS}`)
 	$("#emailAddress").html(`${data.EMAIL_ADDRESS}`)
 	$("#vatNo").html(`${data.VAT_NO}`)
+    if (data.ORG_CODE == 1) {
+		$("#vatNoSection").show();
+	} else {
+		$("#vatNoSection").hide();
+	}	
+	
+	
 }
 
 function displayImage(byteImg) {

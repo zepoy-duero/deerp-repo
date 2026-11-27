@@ -98,7 +98,6 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
 
         return retVal!;
     }
-
     public async Task<string> GetManagerEmailByUserCode()
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);
@@ -109,6 +108,29 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
         var parameters = new
         {
             USER_CODE = _cu.UserId,
+        };
+
+        var retVal = await conn.ExecuteScalarAsync<string>(
+            storedProcedure,
+            parameters,
+            commandType: CommandType.Text);
+
+        await conn.CloseAsync();
+
+        return retVal!;
+    }
+
+  
+    public async Task<string> GetCarbonCopyEmailRecipientsByUserCode(int userCode)
+    {
+        await using var conn = new SqlConnection(_cp.ConnectionName);
+
+        await conn.OpenAsync();
+
+        const string storedProcedure = "SELECT dbo.GetCCEmailAddressByUserId(@USER_CODE)";
+        var parameters = new
+        {
+            USER_CODE = userCode,
         };
 
         var retVal = await conn.ExecuteScalarAsync<string>(
@@ -144,6 +166,27 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
         return retVal!;
     }
 
+    public async Task<string> GetUserEmailByUserCode()
+    {
+        await using var conn = new SqlConnection(_cp.ConnectionName);
+
+        await conn.OpenAsync();
+
+        const string storedProcedure = "SELECT dbo.GetUserEmailAddressByUserId(@USER_CODE)";
+        var parameters = new
+        {
+            USER_CODE = _cu.UserId,
+        };
+
+        var retVal = await conn.ExecuteScalarAsync<string>(
+            storedProcedure,
+            parameters,
+            commandType: CommandType.Text);
+
+        await conn.CloseAsync();
+
+        return retVal!;
+    }
     public async Task<string> GetUserEmailByUserCode(int userCode)
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);
@@ -166,7 +209,7 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
         return retVal!;
     }
 
-    public async Task<string> GetUserEmailByUserCode()
+    public async Task<string> GetManagementAuthorizedUserEmailIdAsync(int userCode)
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);
 
@@ -247,4 +290,26 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
 
         return retVal > 0;
     }
+    public async Task<string> GetEmployeeFullNameAsync(int userCode)
+    {
+        await using var conn = new SqlConnection(_cp.ConnectionName);
+
+        await conn.OpenAsync();
+
+        const string storedProcedure = "SELECT dbo.GetEmployeeName(@USER_CODE)";
+        var parameters = new
+        {
+            USER_CODE = userCode,
+        };
+
+        var retVal = await conn.ExecuteScalarAsync<string>(
+            storedProcedure,
+            parameters,
+            commandType: CommandType.Text);
+
+        await conn.CloseAsync();
+
+        return retVal!;
+    }
+   
 }

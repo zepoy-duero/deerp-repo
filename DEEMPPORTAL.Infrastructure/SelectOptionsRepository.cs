@@ -20,7 +20,9 @@ public class SelectOptionsRepository(ConnectionPool cp, CurrentUser cu) : ISelec
         await conn.OpenAsync();
 
         const string storedProcedure = "CLOUD_v1_ERP_ORGANIZATION_MAST_opts";
-        var parameters = new { };
+        var parameters = new {
+        USERNAME = _cu.UserName,
+        };
 
         var options = await conn.QueryAsync<SelectOption>(
             storedProcedure,

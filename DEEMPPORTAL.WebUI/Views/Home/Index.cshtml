@@ -16,7 +16,7 @@
 			</h5>
 		</div>
 		<div class="page-category">
-			<div class="row">
+			<div class="row h-100">
 				<div class="col">
 					@if (User.IsInRole("Super Admin"))
 					{
@@ -47,7 +47,7 @@
 					}
 					else
 					{
-						<div class="card card-profile">
+						<div class="card card-profile ">
 							<div class="card-header bg-main-gradient rounded-top-2">
 								<div class="profile-picture">
 									<div id="imgContainer" class="avatar avatar-xxl"></div>
@@ -67,10 +67,13 @@
 										<img class="img-fluid" src="~/img/41-years-logo.png" width="150" loading="lazy" />
 									</div>
 								</div>
-								<div class="row text-center mt-5">
+								<div id="" class="row text-center mt-5">
 									<div class="col">
-										<span class="text-justify fs-6 fw-bold">UAE Tax Registration Number:</span>
-										<span id="vatNo" class="text-justify fs-6 fw-bold"></span>
+										<div id="vatNoSection">
+                                            <span class="text-justify fs-6 fw-bold">UAE Tax Registration Number:</span>
+                                            <span id="vatNo" class="text-justify fs-6 fw-bold"></span>
+										</div>
+										
 									</div>
 								</div>
 							</div>

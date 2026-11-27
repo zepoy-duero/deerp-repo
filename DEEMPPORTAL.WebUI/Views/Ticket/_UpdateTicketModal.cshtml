@@ -269,7 +269,7 @@
         .file-preview-item .file-info {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 0px;
             min-width: 0;
         }
 
@@ -278,13 +278,15 @@
             height: 32px;
             object-fit: contain;
             flex-shrink: 0;
+            margin-right: 5px;
         }
 
         .file-preview-item strong {
-            display: block;
+            display: flex;
             max-width: 500px;
             overflow: hidden;
             text-overflow: ellipsis;
+            align-items: baseline;
             white-space: nowrap;
             font-size: 12px;
         }
@@ -542,22 +544,24 @@
                 </button>
             </div>
             <!-- BODY -->
+            
             @if (User.HasClaim("HasFullAccess", "true")
                       || User.HasClaim("DeptManagerAccess", "true"))
             {
                 await Html.RenderPartialAsync("~/Views/Ticket/InternalView/_InternalView.cshtml");
+            
             }
             else
             {
                 await Html.RenderPartialAsync("~/Views/Ticket/UserView/UpdateTicketUserViewModal.cshtml");    
             }
-            <!-- FOOTER --> 
+            <!-- FOOTER -->
             <div class="modal-footer position-sticky mb-2 border-0 d-flex flex-row">
-                <button type="button" id="btnUpdateTicket" class="btn btn-danger rounded-1 float-start mb-0">                                 
-                                    Update
+                <button type="button" id="btnUpdateTicket" class="btn btn-danger rounded-1 float-start mb-0">
+                    Update
                     <i class="bi bi-cloud-arrow-up ms-2"></i>
-                 </button>
-            </div> 
+                </button>
+            </div>
       </div>
     </div>
 </div>

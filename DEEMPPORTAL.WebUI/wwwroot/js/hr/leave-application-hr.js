@@ -18,6 +18,7 @@ let gNumOfLeaveNoticeMessage = ""
 let gAccumulatedDays = 0
 let gTempAccumulatedDays = 0 // in case the gAccumulatedDays is modified we can still retain the old accumulated days
 
+let gOrgCode = 1;
 let gFilterType = ""
 let gFilterValue = "for hr approval"
 let gSearchParam = ""
@@ -185,7 +186,10 @@ const gMedicalLeaveContent = `
 `
 
 $(async function () {
-  initDOMEvents()
+    initDOMEvents()
+    CurrentUser = await getCurrentUser();
+    await createOrgFilter();
+    gOrgCode = $("#select-organization-hr").val();
   await Promise.all([
     displayLastResumptionDetails(),
     displayLeaveCount(),
@@ -236,16 +240,18 @@ async function displayLastResumptionDetails() {
 }
 
 async function displayLeaveCount() {
-  const response = await fetch(`${gBaseUrl}/getTotalLeaveCountByEmployee`)
-
+    const orgCode = $("#select-organization-hr").val();
+    let response = await fetch(`${gBaseUrl}/getTotalLeaveCountByEmployee/${orgCode}`)
+    console.log(response)
   if (!response.ok) {
     console.error("Error fetching data:", response.statusText);
     return;
   }
 
-  const data = await response.json()
+    const data = await response.json()
+    console.log(data)
   const totalLeave = Number(data.TOTAL_ANNUAL) + Number(data.TOTAL_LOCAL) + Number(data.TOTAL_MEDICAL) + Number(data.TOTAL_EMERGENCY)
-
+ 
   gLeaveTotalCountData = data
 
   // leave type
@@ -283,9 +289,11 @@ async function submitSearch() {
 }
 
 async function displayLeaveApplications() {
-  setLoadingGrid(gTable)
+    setLoadingGrid(gTable)
+    gOrgCode = $("#select-organization-hr").val();
   try {
-    const response = await fetch(`${gBaseUrl}/getAllLeaveApplicationsByEmployee?` + new URLSearchParams({
+      const response = await fetch(`${gBaseUrl}/getAllLeaveApplicationsByEmployee?` + new URLSearchParams({
+        orgCode: gOrgCode,
       searchParam: gSearchParam,
       filterType: gFilterType,
       filterValue: gFilterValue,
@@ -430,8 +438,9 @@ async function displayLeaveApplications() {
 }
 
 async function displayLeaveApplicationsForManagerApproval(callback) {
+  
   try {
-    const response = await fetch(`${gBaseUrl}/getLeaveApplicationForManagerApproval?`)
+      const response = await fetch(`${gBaseUrl}/getLeaveApplicationForManagerApproval/${gOrgCode }`)
 
     const data = await response.json()
     const totalCount = data.length
@@ -638,8 +647,10 @@ function displayDepartmentAnalytics() {
   const pieChart = document.getElementById("pieChart").getContext("2d")
   const doughnutChart = document.getElementById("doughnutChart").getContext("2d")
 
-  $.get(`${gBaseUrl}/getTotalUserPerDepartment`, function (response) {
-
+    fetch(`${gBaseUrl}/getTotalUserPerDepartment/${gOrgCode}`)
+      .then(response => response.json())
+      .then(response => { 
+    console.log(response)
     let dataArray = []
     let labelArray = []
 
@@ -1219,6 +1230,22 @@ function setEndDate(startDate, numOfDays) {
 }
 
 function initDOMEvents() {
+    $("#select-organization-hr").on("change", async function () {
+        await Promise.all([
+            displayLastResumptionDetails(),
+            displayLeaveCount(),
+        ])
+
+        displayDepartmentAnalytics()
+
+        await displayLeaveApplications(function () {
+            displayPagination()
+        })
+
+        await displayLeaveApplicationsForManagerApproval()
+
+        
+    });
   $(".card-footer").on("click", "#btnPrev", async function () {
     if (gPageNo > 1) {
       --gPageNo
@@ -1283,5 +1310,23 @@ function validateEmailAddress(email) {
     email === '' ||
     email === null ||
     email === undefined ? true : false;
+}
+async function loadOrganizationOptions() {
+    organizations = await $.get(`/support/employee-directory/getAllOrganizationList`);
+    console.log(organizations)
+    return organizations;
+}
+async function createOrgFilter() {
+    let data = await loadOrganizationOptions()
+    let html = "";
+    //let html = (selector === "select-organization")
+    //    ? ""
+    //    : `<option value="0">All</option>`;
+    console.log(data)
+    for (const item of data) {
+        if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+        else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
+    }
+    $("#select-organization-hr").html(html);
 }
 

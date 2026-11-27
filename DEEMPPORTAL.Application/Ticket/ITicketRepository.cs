@@ -15,9 +15,10 @@ public interface ITicketRepository
     Task<IEnumerable<TicketSelectOptions>> GetPriorityOptionsAsync(int OrgCode, int LocCode, int DeptCode);
     Task<IEnumerable<TicketSelectOptions>> GetStatusOptionsAsync(int OrgCode, int LocCode, int DeptCode);
     Task<IEnumerable<TicketSelectOptions>> GetUserOptionsAsync();
-    Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode);
+    Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode, string IsVisible);
     Task<TicketResponse> CreateTicketAsync(CreateTicketParams request);
     Task<bool> SendEmailNotificationAsync(TicketEmailNotification request);
+    Task<bool> SendManagementEmailNotificationAsync(EmailNotificationParams request);
     Task<TicketResponse> UpdateTicketAsync(UpdateTicketParams ticket);
 
     // Accept prepared DataTable representing TVP for upload

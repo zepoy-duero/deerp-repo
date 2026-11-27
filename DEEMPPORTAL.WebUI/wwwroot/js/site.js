@@ -4,10 +4,12 @@ const area = split[1]
 const controller = split[2]
 const baseUrl = `/${area}/${controller}/`
 let gIti = null
+var CurrentUser = null;
+let Org8or10phoneNumPlaceholder = '+966 XXX XXXX'
 
 // Global
-$(function () {
-
+$(async function () {
+	//CurrentUser = await getCurrentUser();
 	$(document).on('click', 'table tbody tr', function (event) {
 		$(this).addClass('highlight').siblings().removeClass('highlight');
 	});
@@ -23,6 +25,7 @@ $(function () {
 			window.location.href = "/auth/logout";
 		}
 	})
+	
 })
 
 // Toastr
@@ -117,7 +120,11 @@ const Message = {
 	RequiredFields: "Please fill in all the required fields.",
 	ContinueClose: "Your entry will not be saved. Continue?",
 }
-
+async function getCurrentUser() {
+	let userData = await fetch(`/home/getUserDetails`);
+	const user = await userData.json();
+	return user
+}
 // Author: Landrex Rebuera
 // Description: Highlights the table row when clicked
 

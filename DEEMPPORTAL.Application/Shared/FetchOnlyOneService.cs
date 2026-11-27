@@ -24,9 +24,13 @@ public class FetchOnlyOneService(IFetchOnlyOneRepository fetchOnlyOneRepository)
         return await _fetchOnlyOneRepository.GetManagerEmailByUserCode(userCode);
     }
 
-    public async Task<string> GetManagerEmailByUserCode()
+    public async Task<string> GetManagementAuthorizedUserEmailIdAsync(int userCode)
     {
-        return await _fetchOnlyOneRepository.GetManagerEmailByUserCode();
+        return await _fetchOnlyOneRepository.GetManagementAuthorizedUserEmailIdAsync(userCode);
+    }
+    public async Task<string> GetCarbonCopyEmailRecipientsByUserCode(int userCode)
+    {
+        return await _fetchOnlyOneRepository.GetCarbonCopyEmailRecipientsByUserCode(userCode);
     }
 
     public async Task<string> GetTotalAccumulatedDays(string? startDate)
@@ -34,14 +38,22 @@ public class FetchOnlyOneService(IFetchOnlyOneRepository fetchOnlyOneRepository)
         return await _fetchOnlyOneRepository.GetTotalAccumulatedDays(startDate);
     }
 
+    public async Task<string> GetUserEmailByUserCode()
+    {
+        return await _fetchOnlyOneRepository.GetUserEmailByUserCode();
+    }
     public async Task<string> GetUserEmailByUserCode(int userCode)
     {
         return await _fetchOnlyOneRepository.GetUserEmailByUserCode(userCode);
     }
-
-    public async Task<string> GetUserEmailByUserCode()
+    public async Task<string> GetManagerEmailByUserCode()
     {
-        return await _fetchOnlyOneRepository.GetUserEmailByUserCode();
+        return await _fetchOnlyOneRepository.GetManagerEmailByUserCode();
+    }
+
+    public async Task<string> GetEmployeeFullNameAsync(int userCode)
+    {
+        return await _fetchOnlyOneRepository.GetEmployeeFullNameAsync(userCode);
     }
 
     public async Task<int> GetUserSatisfactionLatestId()
@@ -53,6 +65,7 @@ public class FetchOnlyOneService(IFetchOnlyOneRepository fetchOnlyOneRepository)
     {
         return await _fetchOnlyOneRepository.IsUserManager(userCode);
     }
+    
     //public async Task<string> GetManagerEmailByDeptCode(int DeptCode)
     //{
     //    return await _fetchOnlyOneRepository.GetManagerEmailByDeptCode(DeptCode);

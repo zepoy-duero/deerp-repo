@@ -43,14 +43,16 @@ public class LoginRepository(IConfiguration configuration) : ILoginRepository
 	{
 		var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
 		var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
-        bool hasFullAccess = user.ROLE == "Management" ||
-                     user.ROLE == "Super Admin";
+		bool hasFullAccess = user.ROLE == "Management"
+							|| user.ROLE == "Super Admin";
+							//|| user.ROLE == "Consultant";
 		var deptManagerAccess = user.ROLE == "Manager" ||
 					 user.ROLE == "Manager - HR" ||
 					 user.ROLE == "Assistant Manager";
 		var deptAccess = user.ROLE != "Manager" ||
                      user.ROLE != "Manager - HR" ||
                      user.ROLE != "Assistant Manager";
+		var adminorg10 = user.USERNAME == "adminorg10";
         var claims = new[]
 		{
 				new Claim(ClaimTypes.NameIdentifier, user.USERNAME),
@@ -62,7 +64,8 @@ public class LoginRepository(IConfiguration configuration) : ILoginRepository
 				new Claim("USER_CODE", user.USER_CODE.ToString()),
                 new Claim("HasFullAccess", hasFullAccess.ToString().ToLower()),
                 new Claim("DeptManagerAccess", deptManagerAccess.ToString().ToLower()),
-                new Claim("DeptAccess", deptAccess.ToString().ToLower())
+                new Claim("DeptAccess", deptAccess.ToString().ToLower()),
+                new Claim("adminorg10", adminorg10.ToString().ToLower()),
         };
 
 		var token = new JwtSecurityToken(

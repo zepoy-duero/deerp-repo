@@ -5,7 +5,7 @@ namespace DEEMPPORTAL.Common;
 
 public class CurrentUser(IHttpContextAccessor contextAccessor)
 {
-	public int UserId { 
+		public int UserId { 
 		get; 
 		set; } = int.Parse(contextAccessor.HttpContext.User.Claims.FirstOrDefault(c => c.Type == "USER_CODE")?.Value ?? "0");
 	

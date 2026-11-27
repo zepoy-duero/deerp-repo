@@ -300,7 +300,7 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
 
         return results!;
     }
-    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode)
+    public async Task<IEnumerable<TicketSelectOptions>> GetTypeOptionsAsync(int OrgCode, int LocCode, int DeptCode, string IsVisible)
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);
         await conn.OpenAsync();
@@ -308,7 +308,8 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
         {
             OrgCode,
             LocCode,
-            DeptCode
+            DeptCode,
+            IsVisible
         };
         const string storedProcedure = "CLOUD_v1_ERP_CM_TICKET_TASKTYPE_opts";
         var results = await conn.QueryAsync<TicketSelectOptions>(
@@ -499,7 +500,53 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
         return sendToUser && sendToManager;
     }
 
-  
+    public async Task<bool> SendManagementEmailNotificationAsync(EmailNotificationParams request)
+    {
+        bool sendToManagement = false;
+        DateTime requestedDate = DateTime.Now;
+        if (request == null)
+        {
+            _logger.LogWarning("SendEmailNotificationAsync called with null request");
+            return false;
+        }
+
+        
+       
+        // Constants / defaults
+        
+        // Send to user only if email is present
+        if (!string.IsNullOrWhiteSpace(request.RecipientEmailId))
+        {
+            try
+            {
+               sendToManagement = await _emailService.SendAsync(
+                    request.Sender, 
+                    request.RecipientEmailId, 
+                    request.Subject, 
+                    request.Body, 
+                    request.CarbonCopy, 
+                    request.BlindCarbonCopy
+                    );
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error sending user email to {Recipient} for ticket {Ticket}", request.RecipientUserCode, request.TicketId);
+                sendToManagement = false;
+            }
+        }
+        else
+        {
+            _logger.LogWarning("Skipped sending user email because RequestedByEmail is null/empty for ticket {Ticket}", request.StringTicketId);
+        }
+
+        // Send to manager only if email is present
+       
+
+        // Keep previous behavior: consider full success only when both were sent.
+        // If you prefer a different policy (e.g. return true if at least one sent), change accordingly.
+        return sendToManagement;
+    }
     public async Task<IEnumerable<TicketAttachmentsResponse>> GetTicketAttachmentsAsync(int TicketId)
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);

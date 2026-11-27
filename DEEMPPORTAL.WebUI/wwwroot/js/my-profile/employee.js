@@ -27,7 +27,10 @@ const selectors = [
     //"#inpTelephoneNo",
     //"#inpExtensionNo"
 ];
+let loggedInUser = null;
 $(async function () {
+    //let data = await getCurrentLoggedInUser();
+    //loggedInUser = data;
     console.log(gActivePanel);
     loadRelationship()
     loadBloodGroup()
@@ -35,6 +38,8 @@ $(async function () {
     //$("#frmEmployeeProfile").on("change", function () {
     //    console.log(gActivePanel);
     //});
+   
+
 })
 
 $(gNavId).on("click", ".nav-link", function () {
@@ -54,6 +59,9 @@ function refreshData() {
 
    
 async function displayEmployeeProfileDetails() {
+
+    
+    //let phoneNumPlaceholder = (CurrentUser.ORG_CODE == 8 || CurrentUser.ORG_CODE == 10) ? '+966 XXX XXXX' : '+971 XXX XXXX';
   disableForm("frmEmployeeProfile", true)
   const response = await fetch(`${gBaseUrl}/getMyProfileDetails`)
   if (!response.ok) {
@@ -79,7 +87,7 @@ async function displayEmployeeProfileDetails() {
   const telephoneNo = data[0].TELEPHONE_NO
   const extensionNo = data[0].EXTENSION_NO
   const lastUpdatedDate = data[0].UPDATED_BY === 0 ? data[0].CREATED_DATE : data[0].UPDATED_DATE
-
+  console.log(mobileNo)
   $(gFormEntry).find("#inpEmployeeProfileId").val(employeeProfileId)
   $(gFormEntry).find("#selBloodGroup").val(bloodGroup)
   $(gFormEntry).find("input[type='radio'][value='" + foodPreference + "']").prop("checked", true)
@@ -88,16 +96,44 @@ async function displayEmployeeProfileDetails() {
   $(gFormEntry).find("#inpEmergencyContactName").val(emergencyContact[0].trim())
   $(gFormEntry).find("#selEmergencyContactRelationship").val(emergencyContact[1].trim())
   $(gFormEntry).find("#inpEmergencyContactNumber").val(emergencyContact[2].trim())
-  $(gFormEntry).find("#txtResidentialAddress").val(localResidentialAddress)
-  $(gFormEntry).find("#inpMobileNo").val(mobileNo)
-  $(gFormEntry).find("#inpTelephoneNo").val(telephoneNo)
-  $(gFormEntry).find("#inpExtensionNo").val(extensionNo)
+    $(gFormEntry).find("#txtResidentialAddress").val(localResidentialAddress)
+   console.log(mobileNo)
+    $(gFormEntry).find("#inpMobileNo").val(mobileNo);
+    $(gFormEntry).find("#inpTelephoneNo").val(telephoneNo);
+    $(gFormEntry).find("#inpExtensionNo").val(extensionNo);
+    let loggedInUserOrgCode = await getCurrentUserLoggedInOrgCode();
+    console.log(loggedInUserOrgCode)
+    console.log($("#inpMobileNo").attr('placeholder'))
+    $("#inpEmergencyContactNumber").attr('placeholder', (loggedInUserOrgCode == 8 ||
+        loggedInUserOrgCode == 10) ? '+966 XXX XXXX' : '+971 XXX XXXX');
+    $("#inpMobileNo").attr('placeholder', (loggedInUserOrgCode == 8 ||
+        loggedInUserOrgCode == 10) ? '+966 XXX XXXX' : '+971 XXX XXXX');
+    $("#inpTelephoneNo").attr('placeholder', (loggedInUserOrgCode == 8 ||
+        loggedInUserOrgCode == 10) ? '+966 XXX XXXX' : '+971 XXX XXXX');
+    $("#inpExtensionNo").attr('placeholder', (loggedInUserOrgCode == 8 ||
+        loggedInUserOrgCode == 10) ? '+966 XXX XXXX' : '+971 XXX XXXX');
+    
   $(gFormEntry).find("#lblLastUpdate").text(convertToLocaleDateString(lastUpdatedDate))
 }
 
-
+async function getCurrentLoggedInUser() {
+    const response = await fetch(`/home/getUserDetails`);
+    if (!response.ok) {
+        console.error('Failed to fetch user details');
+        return;
+    }
+    
+    const data = await response.json();
+    console.log(data)
+    return data
+}
+async function getCurrentUserLoggedInOrgCode() {
+    let data = await getCurrentLoggedInUser();
+    let res = data.ORG_CODE;
+    return res;
+}
 function validateTab(activeTab) {
-    let validated = true;
+    let validated = false;
     let fieldsToValidate = [];
 
     // 1. Determine which fields to check based on the active tab

@@ -15,7 +15,7 @@ var cardColumn = null;
 $(async function () {
     isAuthorized = await checkIfCurrentUserHR();
     showSpinner();
-
+    CurrentUser = await getCurrentUser()
     await loadOrganizations();
     await loadLocations();
     await loadDepartments();
@@ -240,10 +240,10 @@ function createSelectOptions(selector, data) {
     switch (selector) {
         case "select-organization":
             for (const item of data) {
-                if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+                if (item.VALUE == CurrentUser.ORG_CODE) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
                 else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
             }
-            $("#" + selector).html(html);
+            $("#" + selector).html(html).val(CurrentUser.ORG_CODE).trigger("change");
             break;
         case "select-location":
 

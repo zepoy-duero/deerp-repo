@@ -12,8 +12,18 @@ let gLibraryInformationCode = 0
 let gOrgCode = 1
 
 $(async function () {
-  await loadOrganization()
-  await displayLibraryInformation()
+    //const response = await fetch(`/home/getUserDetails`);
+    //if (!response.ok) {
+    //    console.error('Failed to fetch user details');
+    //    return;
+    //}
+
+    //const data = await response.json();
+    //console.log(data)
+    CurrentUser = await getCurrentUser();
+    await loadOrganization()
+    await displayLibraryInformation()
+   
 })
 
 $(document).on("change", "#selOrgCode", async function () {
@@ -315,16 +325,21 @@ async function loadOrganization() {
 
   if (totalCount > 0) {
       for (let i = 0; i < data.length; i++) {
-          if (data[i].VALUE == 1) {
-              options += `<option selected value="${data[i].VALUE}">${data[i].TEXT}</option>`
-          } else {
-              options += `<option value="${data[i].VALUE}">${data[i].TEXT}</option>`
-          }
+         
+                if (data[i].VALUE == CurrentUser.ORG_CODE) {
+                    options += `<option selected value="${data[i].VALUE}">${data[i].TEXT}</option>`
+            
+                 } else {
+                      options += `<option value="${data[i].VALUE}">${data[i].TEXT}</option>`
+                 }
+          
+          
       
     }
   }
 
-  $("#selOrgCode, .selOrgCode").empty().append(options);
+    $("#selOrgCode, .selOrgCode").empty().append(options).val(CurrentUser.ORG_CODE).trigger("change");
+
 }
 
 function setFormDisabled(bool = true) {

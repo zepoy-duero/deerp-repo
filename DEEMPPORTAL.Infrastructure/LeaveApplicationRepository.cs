@@ -2,6 +2,7 @@
 using DEEMPPORTAL.Application.HR;
 using DEEMPPORTAL.Common;
 using DEEMPPORTAL.Domain.HR;
+using DEEMPPORTAL.Domain.Manage.User;
 using Microsoft.Data.SqlClient;
 using System.Data;
 
@@ -35,14 +36,14 @@ namespace DEEMPPORTAL.Infrastructure
             return rowsAffected!;
         }
 
-        public async Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval()
+        public async Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval(int orgCode)
         {
             await using var conn = new SqlConnection(_cp.ConnectionName);
 
             await conn.OpenAsync();
 
-            const string storedProcedure = "CLOUD_v1_ERP_LEAVE_APPLICATION_FOR_MANAGER_APPROVAL_sel";
-            var parameters = new { };
+            const string storedProcedure = "TEST_CLOUD_v1_ERP_LEAVE_APPLICATION_FOR_MANAGER_APPROVAL_sel";
+            var parameters = new { ORG_CODE = orgCode };
 
             var results = await conn.QueryAsync<LeaveApplicationResponse>(
                 storedProcedure,
@@ -145,16 +146,17 @@ namespace DEEMPPORTAL.Infrastructure
             return results;
         }
 
-        public async Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(string searchParam, string filterType, string filterValue, int pageNo)
+        public async Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(int orgCode,string searchParam, string filterType, string filterValue, int pageNo)
         {
             await using var conn = new SqlConnection(_cp.ConnectionName);
 
             await conn.OpenAsync();
 
-            const string storedProcedure = "CLOUD_v1_ERP_LEAVE_APPLICATION_BY_EMPLOYEE_sel";
+            const string storedProcedure = "TEST_CLOUD_v1_ERP_LEAVE_APPLICATION_BY_EMPLOYEE_sel";
 
             var parameters = new
             {
+                OrgCode = orgCode,
                 SEARCH_PARAM = searchParam,
                 FILTER_TYPE = filterType,
                 FILTER_VALUE = filterValue,
@@ -216,16 +218,17 @@ namespace DEEMPPORTAL.Infrastructure
             return results!;
         }
 
-        public async Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync()
+        public async Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync(int orgCode)
         {
             await using var conn = new SqlConnection(_cp.ConnectionName);
-
+      
             await conn.OpenAsync();
 
-            const string storedProcedure = "CLOUD_v1_ERP_LEAVE_APPLICATION_BY_EMPLOYEE_TOTAL_COUNT_sel";
+            const string storedProcedure = "TEST_CLOUD_v1_ERP_LEAVE_APPLICATION_BY_EMPLOYEE_TOTAL_COUNT_sel";
             var parameters = new
             {
                 USER_CODE = _cu.UserId,
+                ORG_CODE = orgCode
             };
 
             var results = await conn.QueryFirstOrDefaultAsync<LeaveSummaryResponse>(
@@ -238,15 +241,16 @@ namespace DEEMPPORTAL.Infrastructure
             return results!;
         }
 
-        public async Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync()
+        public async Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync(int orgCode)
         {
             await using var conn = new SqlConnection(_cp.ConnectionName);
 
             await conn.OpenAsync();
 
-            const string storedProcedure = "CLOUD_v1_ERP_LEAVE_APPLICATION_TOTAL_DEPARTMENT_sel";
+            const string storedProcedure = "TEST_CLOUD_v1_ERP_LEAVE_APPLICATION_TOTAL_DEPARTMENT_sel";
             var parameters = new
             {
+                ORG_CODE = orgCode,
                 USER_CODE = _cu.UserId,
             };
 

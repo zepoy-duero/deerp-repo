@@ -1,4 +1,7 @@
-﻿<div id="ticketApproval" class="card  section-card">
+﻿@{
+    await Html.RenderPartialAsync("~/Views/Ticket/UpdateTicketComponents/_ManagementApprovalPage.cshtml");
+}
+<div id="ticketApproval" class="card  section-card">
     <div class="card-header  section-title text-main border-2 d-flex justify-content-between align-items-center">
         <div class="d-inline-flex">
             Approvals
@@ -15,7 +18,7 @@
             <div class="container-fluid">
                 <!-- DEPARTMENT MANAGER SECTION -->
                 <div class="row g-4 align-items-start">
-                    <div class="col-md-4 col-lg-3">
+                    <div class="col-md-5 col-lg-4">
                         <label id="displayDeptMgnrName" for="approveByManager" class="form-label small fw-bold">
                             Department Manager(Riyaz Ahmed)
                         </label>
@@ -24,6 +27,7 @@
                             <select id="approveByManager" class="form-select input-group-select bg-light fw-semibold" disabled>
                                 <option selected value="0">⏳ Pending</option>
                                 <option value="1">✅ Approved</option>
+                                <option value="2">❌ Rejected</option>
                             </select>
                         </div>
 
@@ -35,11 +39,11 @@
                         </div>
                     </div>
 
-                    <div class="col-md-5 col-lg-4">
+                    <div class="col-md-7 col-lg-6">
                         <label class="form-label small fw-bold" for="ManagerRemarksField">
                             Remarks
                         </label>
-                        <textarea class="form-control fs-6" id="ManagerRemarksField" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
+                        <textarea class="form-control fs-6" id="ManagerRemarks" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
                     </div>
                 </div>
 
@@ -51,24 +55,26 @@
 
                     <div class="row g-3 mb-3">
                         <!-- Management Selector & Action -->
-                        <div class="col-md-4 col-lg-3">
+                        <div class="col-md-5 col-lg-4">
                             <label class="form-label small fw-bold">Assigned Authority</label>
                             <div class="input-group mb-2 w-100">
                                
                                     <span class="input-group-text bg-white text-muted">
                                         <i class="bi bi-person-badge"></i>
                                     </span>
-                                    <select class="form-select">
+                                    <select id="ManagementAssignedAuthority" class="form-select">
                                         <option>Saleem Ahmed</option>
+                                        <option>Ali Dahbashi</option>
+                                        <option>Fahad Ali Dahbashi </option>
                                     </select>
-                          
-                                <button type="button" class="btn btn-outline-primary ms-1" onclick="openSendEmailModal()">
+
+                            <button id="notifyManagementAuthorizedUserBtn" type="button" class="btn btn-outline-primary ms-1">
                                     <i class="bi bi-send-fill me-1"></i> Notify
                                 </button>
                             </div>
 
                             <label class="form-label fw-medium small">Status</label>
-                            <div class="input-group mb-2 w-75">
+                            <div class="input-group mb-2 w-100">
                                 <span class="input-group-text bg-white text-muted">
                                     <i class="bi bi-activity"></i>
                                 </span>
@@ -79,7 +85,7 @@
                             </div>
 
                             <label class="form-label small fw-bold">Date of Approval</label>
-                            <div class="input-group w-75">
+                            <div class="input-group w-100">
                                 <span class="input-group-text bg-white text-muted">
                                     <i class="bi bi-calendar3"></i>
                                 </span>
@@ -88,11 +94,11 @@
                         </div>
 
                         <!-- Status Indicator -->
-                        <div class="col-md-5 col-lg-4">
+                        <div class="col-md-7 col-lg-6">
                             <label class="form-label small fw-bold" for="ManagementRemarks">Remarks</label>
-                            <textarea class="form-control fs-6" id="ManagementRemarks" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
+                            <textarea class="form-control fs-6 w-100" id="ManagementRemarks" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
                         </div>
-
+                    @* <a class="btn btn-sm btn-link" type="button" href="#managementApprovalModal" data-bs-toggle="modal">Test Approval Page</a> *@
                       
                     </div>
                   

@@ -7,8 +7,8 @@ public interface ILeaveApplicationService
 {
     Task<LeaveResumptionDetailsResponse> GetLeaveResumptionDateAsync(int? userCode);
     Task<LeaveSummaryResponse> GetTotalLeaveCountByDepartmentAsync();
-    Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync();
-    Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync();
+    Task<LeaveSummaryResponse> GetTotalLeaveCountByEmployeeAsync(int orgCode);
+    Task<IEnumerable<LeaveDepartmentSummaryResponse>> GetTotalUserPerDepartmentCountAsync(int orgCode);
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsAsync();
 
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByDepartmentAsync(
@@ -17,14 +17,14 @@ public interface ILeaveApplicationService
       string filterValue,
       int pageNo);
 
-    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(
+    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationRequestsByEmployeeAsync(int orgCode,
       string searchParam,
       string filterType,
       string filterValue,
       int pageNo);
 
     Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForResumption();
-    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval();
+    Task<IEnumerable<LeaveApplicationResponse>> GetLeaveApplicationForManagerApproval(int orgCode);
 
     Task<LeaveApplicationResponse> GetLeaveApplicationRequestAsync(int leaveApplicationCode);
     Task<int> UpdSertLeaveApplicationAsync(LeaveApplicationRequest model, IFormFile file);

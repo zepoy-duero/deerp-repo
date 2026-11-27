@@ -138,9 +138,9 @@
                     <div class="logo-header" data-background-color="blue">
                         <a href="#" class="logo">
                             <img src="#"
-                                 alt="navbar brand"
-                                 class="navbar-brand"
-                                 height="20" />
+                            alt="navbar brand"
+                            class="navbar-brand"
+                            height="20" />
                         </a>
                         <div class="nav-toggle">
                             <button class="btn btn-toggle toggle-sidebar">
@@ -161,11 +161,12 @@
                         @if (User.Identity != null && User.Identity.IsAuthenticated)
                         {
                             var un = User?.Identity?.Name?.ToUpper();
+                           
                             var pn = User?.Claims.FirstOrDefault(c => c.Type == "PERSONNEL_NAME")?.Value;
                             var fn = pn?.Split(" ")[0];
                             <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
-                                @if (un == "DEERPSA")
-                                {
+                                @if (un == "DEERPSA" || User.HasClaim("adminorg10", "true"))
+                                                {
                                     <li class="nav-item topbar-icon dropdown hidden-caret mx-0">
 
                                         <a class="nav-link dropdown-toggle btn-icon"
@@ -182,8 +183,9 @@
                                             <div class="quick-actions-scroll scrollbar-outer">
                                                 <div class="quick-actions-items">
                                                     <div class="row m-0">
-
-                                                        <a class="col-6 col-md-4 p-0"
+                                                        @if (un == "DEERPSA")
+                                                        {
+                                                           <a class="col-6 col-md-4 p-0"
                                                            href="~/page?name=Menu">
 
                                                             <div class="quick-actions-item">
@@ -215,7 +217,9 @@
 
                                                             </div>
 
-                                                        </a>
+                                                        </a> 
+                                                        }
+                                                        
 
                                                         <a class="col-6 col-md-4 p-0"
                                                            href="~/page?name=User">
