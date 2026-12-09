@@ -1,26 +1,10 @@
-﻿<style scoped>
-    #userCorrespondenceContainer {
-        height: calc(100vh - 210px);
-        max-height: none !important;
-        padding: 20px;
-        overflow-y: auto;
-    }
-    /* .corr-msg {
-        border-radius: 10px !important;
-        max-width: 80%;
-        line-height: 1.55;
-    }
-    .msg-agent .corr-msg {
-        background: var(--ticket-primary) !important;
-    } */
-</style>
-<div class="modal-body position-relative" data-bs-spy="scroll">
+﻿<div class="container-fluid">
     <div class="row g-0">
         <!-- =========================================
         MAIN CONTENT
         ========================================== -->
         <div class="col-7">
-            <div class="h-100">
+         
                 <form id="editTicketForm" novalidate>
                     <!-- USER REQUEST -->
                     <div class="card h-100">
@@ -28,7 +12,7 @@
                             <span>
                                 Details
                             </span>
-                            <div class="form-check form-switch mb-0 d-none">
+                            <div class="form-check form-switch mb-0">
                                 <input class="form-check-input"
                                        type="checkbox"
                                        role="switch"
@@ -60,7 +44,7 @@
                                            class="d-none">
                                     <input id="editRequestedByName"
                                            class="form-control-plaintext text-muted">
-                                
+
                                 </div>
                                 <!-- REQUESTED DATE -->
                                 <div class="col-lg-6 col-md-6">
@@ -90,13 +74,13 @@
                         </div>
                     </div>
                 </form>
-            </div>
+   
         </div>
         <!-- =========================================
         RIGHT SIDEBAR
         ========================================== -->
         <div class="col-5">
-            <div class="h-100">
+            <div class="container-fluid h-100">
                 @{
                     await Html.RenderPartialAsync("~/Views/Ticket/UserView/UserViewCards.cshtml");
                 }
@@ -122,16 +106,19 @@
                             </div>
                         </div>
                     </div>
-                   
+
                 </div>
             </div>
         </div>
     </div>
     <div class="row">
         <div class="col-7">
-          @{
+            @{
                 await Html.RenderPartialAsync("~/Views/Ticket/UserView/_UserCorrespondence.cshtml");
-          }
+            }
         </div>
     </div>
+
 </div>
+
+    

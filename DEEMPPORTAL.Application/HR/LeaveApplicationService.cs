@@ -145,13 +145,16 @@ public class LeaveApplicationService(ILeaveApplicationRepository leaveApplicatio
         bool isHrApproved = request.IS_APPROVED_BY_MANAGER == "Y" && request.IS_APPROVED_BY_HR == "Y";
 
         //UPDATE: 
-        var ccEmail = await _fetchOnlyOneRepository.GetCarbonCopyEmailRecipientsByUserCode(request.USER_CODE);
+        var CarbonCopy = await _fetchOnlyOneRepository.GetCarbonCopyEmailRecipientsByUserCode(request.USER_CODE);
+
+        //var CarbonCopy = "jeffvil@dahbashi.com";
+        //var CarbonCopy = $"{ccEmail},jeffvil@dahbashi.com";
 
         if (isPending)
         {
             sender = "info@dahbashi.com";
             recipient = userEmail;
-            cc = ccEmail;
+            cc = CarbonCopy;
             bcc = "";
             subject = $"LEAVE APPLICATION ({request.LEAVE_TYPE}) - {request.EMPLOYEE_NAME} [PENDING]";
             body = $@"<html>
@@ -192,7 +195,7 @@ public class LeaveApplicationService(ILeaveApplicationRepository leaveApplicatio
         {
             sender = departmentManagerEmail;
             recipient = userEmail;
-            cc = string.Empty;
+            cc = CarbonCopy;
             bcc = string.Empty;
             subject = $"LEAVE APPLICATION ({request.LEAVE_TYPE}) - {request.EMPLOYEE_NAME} - Manager Approved - Waiting for HR APPROVAL";
             body = $@"
@@ -261,7 +264,7 @@ public class LeaveApplicationService(ILeaveApplicationRepository leaveApplicatio
             sender = hrEmail;
             recipient = userEmail;
             cc = departmentManagerEmail;
-            bcc = string.Empty;
+            bcc = CarbonCopy;
             subject = $"LEAVE APPLICATION ({request.LEAVE_TYPE}) - {request.EMPLOYEE_NAME} - Approved by Human Resource (HR)";
 
             body = $@"

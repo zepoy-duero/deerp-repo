@@ -2,6 +2,7 @@
 using DEEMPPORTAL.Application.Ticket;
 using DEEMPPORTAL.Common;
 using DEEMPPORTAL.Domain;
+using DEEMPPORTAL.Domain.Auth;
 using DEEMPPORTAL.Domain.Manage.User;
 using DEEMPPORTAL.Domain.Support;
 using DEEMPPORTAL.Domain.Ticket;
@@ -11,15 +12,19 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 using System.Data;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace DEEMPPORTAL.Infrastructure;
 
-public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService emailService, ILogger<TicketRepository> logger) : ITicketRepository
+public class TicketRepository(IConfiguration configuration,ConnectionPool cp, CurrentUser cu, EmailService emailService, ILogger<TicketRepository> logger) : ITicketRepository
 {
     private readonly ConnectionPool _cp = cp;
     private readonly CurrentUser _cu = cu;
@@ -27,7 +32,9 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
     private readonly ILogger<TicketRepository> _logger = logger;
     private const string StoredProcedure =
            "dbo.CLOUD_v1_ERP_TICKET_CORRESPONDENCE_request";
-
+    private readonly string _jwtKey = configuration.GetSection("Jwt:Key").Value ?? "";
+    private readonly string _jwtIssuer = configuration.GetSection("Jwt:Issuer").Value ?? "";
+    private readonly string _jwtAudience = configuration.GetSection("Jwt:Audience").Value ?? "";
     public async Task<TicketResponse> CreateTicketAsync(CreateTicketParams request)
     {
         await using var conn = new SqlConnection(_cp.ConnectionName);
@@ -186,6 +193,39 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
         await using var conn = new SqlConnection(_cp.ConnectionName);
         await conn.OpenAsync();
         const string storedProcedure = "CLOUD_v1_ERP_CM_TICKET_USER_opts";
+        var results = await conn.QueryAsync<TicketSelectOptions>(
+            storedProcedure,
+            commandType: CommandType.StoredProcedure);
+        await conn.CloseAsync();
+
+        return results!;
+    }
+    public async Task<string> GetDeptManagerNameAsync(int userCode)
+    {
+        await using var conn = new SqlConnection(_cp.ConnectionName);
+
+        await conn.OpenAsync();
+
+        const string storedProcedure = "SELECT dbo.GetManagerNameByUserCode(@USER_CODE)";
+        var parameters = new
+        {
+            USER_CODE = userCode,
+        };
+
+        var retVal = await conn.ExecuteScalarAsync<string>(
+            storedProcedure,
+            parameters,
+            commandType: CommandType.Text);
+
+        await conn.CloseAsync();
+
+        return retVal!;
+    }
+    public async Task<IEnumerable<TicketSelectOptions>> GetManagmentAuthorizedUserListAsync()
+    {
+        await using var conn = new SqlConnection(_cp.ConnectionName);
+        await conn.OpenAsync();
+        const string storedProcedure = "CLOUD_v1_ERP_TICKET_MANAGEMENT_AUTHORIZED_USER_opts";
         var results = await conn.QueryAsync<TicketSelectOptions>(
             storedProcedure,
             commandType: CommandType.StoredProcedure);
@@ -1061,4 +1101,23 @@ public class TicketRepository(ConnectionPool cp, CurrentUser cu, EmailService em
                 )
         };
     }
+
+    //public string GenerateApprovalToken(EmailNotificationParams mapModel)
+    //{
+    //    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
+    //    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
+       
+
+    //    var token = new JwtSecurityToken(
+    //            _jwtIssuer,
+    //            _jwtAudience,
+             
+    //            //notBefore: new DateTimeOffset(DateTime.Now).DateTime,
+    //            //expires: new DateTimeOffset(DateTime.Now.AddHours(1)).DateTime,
+    //            notBefore: DateTime.UtcNow,
+    //            expires: DateTime.UtcNow.AddHours(24),
+    //            signingCredentials: credentials);
+
+    //    return new JwtSecurityTokenHandler().WriteToken(token);
+    //}
 }

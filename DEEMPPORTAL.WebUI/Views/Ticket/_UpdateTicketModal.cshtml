@@ -1,10 +1,10 @@
-﻿@using System.Security.Claims
+﻿﻿@using System.Security.Claims
 
 <style>
     /* =========================================================
-           TICKET MODAL - PROFESSIONAL ENTERPRISE UI
-           Bootstrap 5.1 compatible
-        ========================================================= */
+               TICKET MODAL - PROFESSIONAL ENTERPRISE UI
+               Bootstrap 5.1 compatible
+            ========================================================= */
 
     :root {
         --ticket-primary: #173f5f;
@@ -26,13 +26,13 @@
     }
 
     /* #editTicketModal .modal-header {
-        min-height: 64px;
-        padding: 0 24px;
-        border: 0;
-        background: var(--ticket-primary) !important;
-        box-shadow: 0 2px 8px rgba(0,0,0,.12);
-        z-index: 20;
-    } */
+            min-height: 64px;
+            padding: 0 24px;
+            border: 0;
+            background: var(--ticket-primary) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,.12);
+            z-index: 20;
+        } */
 
     #editTicketModal .modal-title {
         font-size: 15px;
@@ -43,7 +43,7 @@
         text-overflow: ellipsis;
     }
 
-       
+
 
     #editTicketModal .modal-body {
         padding: 22px 24px 90px;
@@ -60,11 +60,10 @@
     #editTicketModal .form-label {
         color: #52606d;
         /* font-size: 12px;
-        font-weight: 600;
-        margin-bottom: 7px; */
+            font-weight: 600;
+            margin-bottom: 7px; */
         text-transform: uppercase;
         letter-spacing: .35px;
-
         font-weight: bold;
         font-size: 14px;
         margin-bottom: 4px;
@@ -121,7 +120,7 @@
         min-height: 48px;
         max-height: 64px !important;
         /* padding: 13px 17px; */
-        
+
         border-bottom: 1px solid var(--ticket-border) !important;
     }
 
@@ -139,7 +138,7 @@
         padding-left: 14px;
     }
 
-      
+
 
     /* ---------- EDIT SWITCH ---------- */
 
@@ -304,7 +303,6 @@
 
     .ticket-property {
         padding: 13px 15px;
-      
     }
 
     .ticket-property-label {
@@ -340,17 +338,17 @@
     /* ---------- SMALL BADGES ---------- */
 
     /* #EditPriorityBadge,
-    #EditAssignedToNameBadge {
-        font-size: 11px !important;
-        padding: 6px 10px !important;
-        border-radius: 6px !important;
-        font-weight: 600;
-    }
+        #EditAssignedToNameBadge {
+            font-size: 11px !important;
+            padding: 6px 10px !important;
+            border-radius: 6px !important;
+            font-weight: 600;
+        }
 
-    #EditAssignedToNameBadge {
-        color: #52606d;
-        background: #f1f4f7 !important;
-    } */
+        #EditAssignedToNameBadge {
+            color: #52606d;
+            background: #f1f4f7 !important;
+        } */
 
     /* ---------- ACTIVITY TIMELINE ---------- */
 
@@ -389,15 +387,15 @@
     /* ---------- CORRESPONDENCE ---------- */
 
     /* #showTicketCorrBtn {
-        width: 100%;
-        min-height: 40px;
-        border: 1px solid var(--ticket-primary);
-        background: var(--ticket-primary);
-        font-size: 12px;
-        font-weight: 600;
-        border-radius: 7px !important;
-        box-shadow: none !important;
-    } */
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid var(--ticket-primary);
+            background: var(--ticket-primary);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+        } */
 
     #ticketCorrespondenceOffcanvas {
         width: min(650px, 100vw) !important;
@@ -407,8 +405,6 @@
 
         #ticketCorrespondenceOffcanvas .offcanvas-header {
             min-height: 60px;
-        
-         
         }
 
         #ticketCorrespondenceOffcanvas .offcanvas-title {
@@ -420,22 +416,22 @@
             background: #f7f9fb;
         }
 
-   
 
-    
 
-    /* ---------- CORRESPONDENCE COMPOSER ---------- */
 
-    #ticketCorrespondenceOffcanvas .border-top {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        margin: 0 !important;
-        padding: 14px 18px !important;
-        background: #fff;
-        border-top: 1px solid var(--ticket-border) !important;
-    }
+
+        /* ---------- CORRESPONDENCE COMPOSER ---------- */
+
+        #ticketCorrespondenceOffcanvas .border-top {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin: 0 !important;
+            padding: 14px 18px !important;
+            background: #fff;
+            border-top: 1px solid var(--ticket-border) !important;
+        }
 
     #TicketCorrespondence {
         resize: none;
@@ -473,33 +469,28 @@
         box-shadow: none !important;
     }
 
-    #btnUpdateTicket:hover {
+        #btnUpdateTicket:hover {
             background: #0f3049 !important;
         }
 
     /* ---------- RESPONSIVE ---------- */
 
     @@media (max-width: 991.98px) {
-        #editTicketModal .modal-body
+        #editTicketModal .modal-body {
+            padding: 15px 12px 85px;
+        }
 
-    {
-        padding: 15px 12px 85px;
-    }
+        #editTicketModal .ticket-sidebar {
+            position: static;
+        }
 
-    #editTicketModal .ticket-sidebar {
-        position: static;
-    }
-
-    #editTicketModal .modal-title {
-        font-size: 13px;
-    }
-
+        #editTicketModal .modal-title {
+            font-size: 13px;
+        }
     }
 
     @@media (max-width: 575.98px) {
-        #editTicketModal .modal-header
-
-        {
+        #editTicketModal .modal-header {
             padding: 0 15px;
         }
 
@@ -529,7 +520,7 @@
                     </div>
                     <div class="min-width-0 d-flex">
                         <div class="small text-white-75 me-2">
-                           TICKET                  
+                            TICKET
                         </div>
                         <h6 class="modal-title text-white-75 fw-bold mb-0"
                             id="editTicketModalTitle">
@@ -543,28 +534,26 @@
                         aria-label="Close">
                 </button>
             </div>
+            <div class="modal-body  position-relative" data-bs-spy="scroll">
             <!-- BODY -->
-            
             @if (User.HasClaim("HasFullAccess", "true")
-                      || User.HasClaim("DeptManagerAccess", "true"))
+                        || User.HasClaim("DeptManagerAccess", "true"))
             {
                 await Html.RenderPartialAsync("~/Views/Ticket/InternalView/_InternalView.cshtml");
-            
+
             }
             else
             {
-                await Html.RenderPartialAsync("~/Views/Ticket/UserView/UpdateTicketUserViewModal.cshtml");    
+                await Html.RenderPartialAsync("~/Views/Ticket/UserView/UpdateTicketUserViewModal.cshtml");
             }
+            </div>
             <!-- FOOTER -->
             <div class="modal-footer position-sticky mb-2 border-0 d-flex flex-row">
-                <button type="button" id="btnUpdateTicket" class="btn btn-danger rounded-1 float-start mb-0">
+                <button type="button" id="updateTicketBtn" class="btn btn-danger rounded-1 float-start mb-0">
                     Update
                     <i class="bi bi-cloud-arrow-up ms-2"></i>
                 </button>
             </div>
-      </div>
+        </div>
     </div>
 </div>
-
-
-

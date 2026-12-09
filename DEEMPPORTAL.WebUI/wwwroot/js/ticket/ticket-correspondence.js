@@ -21,7 +21,7 @@ function bindCorrespondenceHandlers() {
         $("#internalCorrespondenceAttachmentSelectedFileContainer").empty()
     })
 
-    $("#ticketCorrespondenceOffcanvas").on('show.bs.offcanvas', async function () {
+    $("#devTicketCorrespondenceOffcanvas").on('show.bs.offcanvas', async function () {
         let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
         console.log(ticketCorrespondences)
         await renderDevCorrespondence(ticketCorrespondences);
@@ -63,7 +63,7 @@ function bindCorrespondenceHandlers() {
                     // Clear textarea and refresh list
               
                     $("#internalCorrespondenceField").val("");
-
+                    $("#internalCorrespondenceAttachmentSelectedFileContainer").empty();
                     let internalCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'Internal');
                     await renderInternalCorrespondence(internalCorrespondences);
                     enableSubmitCorrBtn("#postInternalCorrespondenceBtn");
@@ -169,20 +169,15 @@ function bindCorrespondenceHandlers() {
 
                     failedCorrespondenceAlert(response.message)
                     enableSubmitCorrBtn("#postUserCorrespondenceBtn")
-                } else {
-                 
+                } else {                 
                     let successMsg = 'You have successfully posted a ticket correspondence'
                     successCorrespondenceAlert(successMsg);
-
                     // Clear textarea and refresh list
-              
                     $("#userCorrespondenceField").val("");
-                 
-
+                    $("#userCorrespondenceAttachmentSelectedFileContainer").empty();
                     let ticketCorrespondences = await getTicketCorrespondence(selectedTicket.TicketId, 'User');
                     await renderUserCorrespondence(ticketCorrespondences);
                     enableSubmitCorrBtn("#postUserCorrespondenceBtn")
-                    $("#userCorrespondenceAttachmentSelectedFileContainer").empty();
                 }
             }
 
@@ -212,6 +207,7 @@ function bindCorrespondenceHandlers() {
         correspondenceAction = 'create';
         $("#txtCorrespondence").val('').focus();
         $("#correspondenceInputArea").removeClass('d-none')
+        $("#internalCorrespondenceField").focus();
         $("#postCorrespondenceBtn").empty().append('Post');
     });
     //CLEAR TEXTAREA
@@ -220,7 +216,7 @@ function bindCorrespondenceHandlers() {
     });
     $("#addUserCorrespondenceAttachmentBtn").on('click', function (event) {
         event.preventDefault()
-        $("#correspondenceAttachmentInput").trigger('click')
+        $("#userCorrespondenceAttachmentInput").trigger('click')
        
     }); 
     $("#addInternalCorrespondenceAttachmentBtn").on('click', function (event) {
@@ -238,7 +234,7 @@ function bindCorrespondenceHandlers() {
        
     }); 
     //event listener that triggers when user selected file attachments
-    $("#correspondenceAttachmentInput").on("change", function (e) {
+    $("#userCorrespondenceAttachmentInput").on("change", function (e) {
         let isDuplicated = false;
         activeFileSelectorEl = $("#userCorrespondenceAttachmentSelectedFileContainer");
         //activeFileSelectorEl.empty();
@@ -272,7 +268,7 @@ function bindCorrespondenceHandlers() {
                     continue;
                 } else {
                     selectedFiles.push(filesArray[i])
-                    renderFilePreview(filesArray[i])
+                    renderCorrespondenceFilePreview(filesArray[i]);
                     //attachmentList += renderCorrAttachmentFile(file)
 
                     //renderCorrAttachmentFile(filesArray[i], i)
@@ -316,7 +312,7 @@ function bindCorrespondenceHandlers() {
                     continue;
                 } else {
                     selectedFiles.push(filesArray[i])
-                    renderFilePreview(filesArray[i])
+                    renderCorrespondenceFilePreview(filesArray[i])
                     //attachmentList += renderCorrAttachmentFile(file)
                     //$("#devCorrespondenceAttachmentSelectedFileContainer").append(renderCorrAttachmentFile(file, index));
                 }
@@ -359,7 +355,7 @@ function bindCorrespondenceHandlers() {
                     continue;
                 } else {
                     selectedFiles.push(filesArray[i])
-                    renderFilePreview(filesArray[i])
+                    renderCorrespondenceFilePreview(filesArray[i])
                     //attachmentList += renderCorrAttachmentFile(file)
                     //$("#internalCorrespondenceAttachmentSelectedFileContainer").append(renderCorrAttachmentFile(file,index));
                 }
@@ -391,14 +387,73 @@ function bindCorrespondenceHandlers() {
         corrAttachmentDropZone.classList.remove("dragover");
         handleFiles(e.dataTransfer.files);
     });
-    $("#ticketCorrespondenceOffcanvas").on("shown.bs.offcanvas", function () {
+    $("#devTicketCorrespondenceOffcanvas").on("shown.bs.offcanvas", function () {
         
         scrollToNewestCorr();
         
     })
 }
+function renderCorrespondenceFilePreview(file) {
+    console.log(file)
+    const fileItem = document.createElement("div");
+    fileItem.className = "file-preview-item py-3";
+    fileItem.setAttribute('type', 'button');
+    //fileItem.setAttribute('onclick', 'showPreview(event)');
+
+    const fileInfo = document.createElement("div");
+    fileInfo.className = "file-info";
+
+    // File Icon or Thumbnail
+    let iconElement;
+
+    if (file.type === "image/png") {
+        iconElement = document.createElement("img");
+        iconElement.className = "file-icon";
+        //if (activeAttachmentContainer == 'add') {
+        iconElement.src = URL.createObjectURL(file);
+        //} else {
+        //    iconElement.src = file.url;
+        //}
+
+    } else {
+        iconElement = document.createElement("img");
+        iconElement.className = "file-icon";
+
+        if (file.type === "application/pdf") {
+            iconElement.src = "https://cdn-icons-png.flaticon.com/512/337/337946.png";
+        } else {
+            iconElement.src = "https://cdn-icons-png.flaticon.com/512/732/732220.png";
+        }
+    }
+
+    const fileName = document.createElement("div");
+    console.log(fileName)
+    fileName.innerHTML = `
+            <div><strong>${file.name}</strong></div>
+            <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
+        `;
+
+    fileInfo.appendChild(iconElement);
+    fileInfo.appendChild(fileName);
+
+    // Remove Button
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "btn btn-sm btn-outline-danger";
+    removeBtn.innerText = "Remove";
+
+    removeBtn.addEventListener("click", () => {
+        selectedFiles = selectedFiles.filter((f) => f !== file);
+        fileItem.remove();
+    });
+
+    fileItem.appendChild(fileInfo);
+    fileItem.appendChild(removeBtn);
+
+    activeFileSelectorEl.append(fileItem);
+    //activeFileSelectorEl.append(fileItem);
+}
 function scrollToNewestCorr() {
-    const offcanvasEl = document.getElementById('ticketCorrespondenceOffcanvas');
+    const offcanvasEl = document.getElementById('devTicketCorrespondenceOffcanvas');
     const scrollableBody = offcanvasEl.querySelector('.card-body');
     console.log(scrollableBody.scrollHeight)
     if (scrollableBody) {
@@ -557,32 +612,13 @@ async function renderUserCorrespondence(correspondences) {
             if (item.CreatedByCode === CurrentUser.USER_CODE) {
                 $userCorrespondence.append(`
                 <!-- Normal User Message -->
-                <div class="d-flex msg-customer mb-4 align-items-start">
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
+                 <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
+
                     <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
-                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
-                        </div>
-                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
-                        <div class="d-flex flex-row">
-                            ${attachmentsHtml}
-                        </div>
-                    </div>
-                </div>
-            `);
-            } else {
-                $userCorrespondence.append(`
-                <!-- Dept Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
-                     <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-headset"></i>
-                    </div>
-                    <div class="w-75">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
+                            <span class="fw-bold small text-dark">${item.CreatedByName} 
+                                 <!-- <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span> -->
+                            </span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
                          <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main-75 text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
@@ -590,7 +626,33 @@ async function renderUserCorrespondence(correspondences) {
                             ${attachmentsHtml}
                         </div>
                     </div>
-                   
+                   <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                </div>
+                </div>
+            `);
+            } else {
+                $userCorrespondence.append(`
+                <!-- Dept Message -->
+                
+
+                <div class="d-flex msg-customer mb-4 align-items-start">
+                    <div class="avatar bg-secondary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="w-75">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold small text-dark">${item.CreatedByName}
+                                 <!-- <span class="text-muted font-monospace fw-normal">(Me)</span> -->
+                             </span>
+                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
+                        </div>
+                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
+                        </div>
+                    </div>
                 </div>
             `);
             }
@@ -624,32 +686,13 @@ async function renderDevCorrespondence(correspondences) {
             if (item.CreatedByCode === CurrentUser.USER_CODE) {
                 $devCorrespondence.append(`
                 <!-- Normal User Message -->
-                <div class="d-flex msg-customer mb-4 align-items-start">
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-person-fill"></i>
-                    </div>
-                    <div class="w-75">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
-                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
-                        </div>
-                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
-                        <div class="d-flex flex-row">
-                            ${attachmentsHtml}
-                        </div>
-                    </div>
-                </div>
-            `);
-            } else {
-                $devCorrespondence.append(`
-                <!-- Dept Message -->
                 <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
-                     <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-headset"></i>
-                    </div>
+                     
                     <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
+                            <span class="fw-bold small text-dark">${item.CreatedByName} 
+                                 <!-- <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span> -->
+                            </span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
                          <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main-75 text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
@@ -657,7 +700,32 @@ async function renderDevCorrespondence(correspondences) {
                             ${attachmentsHtml}
                         </div>
                     </div>
-                   
+                   <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                </div>
+            `);
+            } else {
+                $devCorrespondence.append(`
+                <!-- Dept Message -->
+                
+
+                <div class="d-flex msg-customer mb-4 align-items-start">
+                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="w-75">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold small text-dark">${item.CreatedByName}
+                                 <!-- <span class="text-muted font-monospace fw-normal">(Me)</span> -->
+                                 </span>
+                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
+                        </div>
+                        <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
+                        </div>
+                    </div>
                 </div>
             `);
             }
@@ -684,6 +752,10 @@ async function renderInternalCorrespondence(correspondences) {
         `);
 
     } else {
+        $("#internalCorrespondenceContainer").css({
+            "max-height": "300px !important",
+            "overflow-y": "scroll"
+        });
         // 2. Append to the DOM sequentially in the exact order
         correspondences.forEach((item, index) => {
 
@@ -693,13 +765,40 @@ async function renderInternalCorrespondence(correspondences) {
                 $internalCorrespondenceContainer.append(`
                 <!-- Normal User Message -->
               
-                <div class="d-flex msg-customer mb-4 align-items-start">
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
+                     
+                    <div class="w-75">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold small text-dark">${item.CreatedByName} 
+                                 <!-- <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span> -->
+                            </span>
+                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
+                        </div>
+                         <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main-75 text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
+                        <div class="d-flex flex-row">
+                            ${attachmentsHtml}
+                        </div>
+                    </div>
+                   <div class="avatar bg-main text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                </div>
+               
+            `);
+            } else {
+                $internalCorrespondenceContainer.append(`
+                <!-- Dept Message -->
+               
+
+                 <div class="d-flex msg-customer mb-4 align-items-start">
+                    <div class="avatar bg-secondary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; min-width: 40px;">
                         <i class="bi bi-person-fill"></i>
                     </div>
                     <div class="w-75">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName}<span class="text-muted font-monospace fw-normal">(Me)</span></span>
+                            <span class="fw-bold small text-dark">${item.CreatedByName}
+                                 <!-- <span class="text-muted font-monospace fw-normal">(Me)</span> -->
+                             </span>
                             <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
                         </div>
                         <textarea disabled class="form-control-plaintext mb-1 fs-6 rounded-2" style="border-radius: 0rem 1rem 1rem 1rem !important;field-sizing: content; cursor: pointer;" readonly>${item.Message}</textarea>
@@ -707,27 +806,6 @@ async function renderInternalCorrespondence(correspondences) {
                             ${attachmentsHtml}
                         </div>
                     </div>
-                </div>
-            `);
-            } else {
-                $internalCorrespondenceContainer.append(`
-                <!-- Dept Message -->
-                <!-- Dept Message -->
-                <div class="d-flex msg-agent mb-4 align-items-start flex-row-reverse">
-                     <div class="avatar bg-white text-main rounded-circle d-flex align-items-center justify-content-center ms-3" style="width: 40px; height: 40px; min-width: 40px;">
-                        <i class="bi bi-headset"></i>
-                    </div>
-                    <div class="w-75">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="fw-bold small text-dark">${item.CreatedByName} <span class="text-primary font-monospace fw-normal">(${item.CreatedByRole})</span></span>
-                            <span class="text-muted small">${formatCorrespondenceDate(item.CreatedDate)}</span>
-                        </div>
-                         <textarea class="form-control-plaintext mb-1 fs-6 rounded-2 bg-main text-white" style="field-sizing: content; cursor: pointer;border-radius: 1rem 0 1rem 1rem !important;" readonly>${item.Message}</textarea>
-                        <div class="d-flex flex-row">
-                            ${attachmentsHtml}
-                        </div>
-                    </div>
-                   
                 </div>
             `);
             }
@@ -1041,82 +1119,11 @@ function formatMessage(message) {
         .replace(/\n/g, '<br>');
 }
 function formatCorrespondenceDate(dateValue) {
-    console.log(dateValue)
+
     return moment(dateValue).format('LLL');
-    //if (!dateValue) {
-    //    return '';
-    //}
-
-    //const date = new Date(dateValue);
-
-    //if (isNaN(date.getTime())) {
-    //    return dateValue;
-    //}
-
-    //return date.toLocaleString([], {
-    //    month: 'short',
-    //    day: '2-digit',
-    //    year: 'numeric',
-    //    hour: '2-digit',
-    //    minute: '2-digit'
-    //});
-}
-//function renderCorrAttachmentFile(file) {
-   
-//    let fileAttachment = ''
-//    const $userAttachmentContainer = document.getElementById('userCorrespondenceAttachmentSelectedFileContainer');
-//    let imgThumbnail = '';
-   
-//    if (file.name.split('.').pop() === 'pdf') imgThumbnail = `img/pdf-icon.png`;
-//    else if (file.name.split('.').pop() === 'xlsx' || file.name.split('.').pop() === 'xls') imgThumbnail = `img/excel-icon.png`;
-//    else if (file.name.split('.').pop() === 'docs') imgThumbnail = `img/docs-icon.png`;
-//    else if (file.name.split('.').pop() === 'txt') imgThumbnail = `img/textfile-icon.png`;
-//    else {
-//        imgThumbnail = `img/image-icon.png`;
-//    }
-//    const fileItem = document.createElement("div");
-//    fileItem.className = "file-preview-item";
-//    //fileItem.setAttribute('type', 'button');
-//    //fileItem.setAttribute('onclick', 'showPreview(event)');
-
-//    const fileInfo = document.createElement("div");
-//    fileInfo.className = "file-info";
-
-//    // File Icon or Thumbnail
-//    let iconElement;
-//    iconElement = document.createElement("img");
-//    iconElement.className = "file-icon";
-//    iconElement.src = imgThumbnail;
     
+}
 
-//    const fileName = document.createElement("div");
-//    console.log(fileName)
-//    fileName.className = 'p-0 g-0'
-//    fileName.innerHTML = `
-//            <strong>${file.name}</strong>
-//            <small class="text-muted">${(file.size / 1024).toFixed(2)} KB</small>
-//        `;
-
-//    fileInfo.appendChild(iconElement);
-//    fileInfo.appendChild(fileName);
-
-//    // Remove Button
-//    const removeBtn = document.createElement("button");
-//    removeBtn.className = "btn btn-sm btn-outline-danger";
-//    removeBtn.innerText = "Remove";
-
-//    removeBtn.addEventListener("click", () => {
-//        selectedFiles = selectedFiles.filter((f) => f !== file);
-//        fileItem.remove();
-//    });
-
-//    fileItem.appendChild(fileInfo);
-//    fileItem.appendChild(removeBtn);
-
-//    console.log(JSON.stringify(fileItem))
-//    $userAttachmentContainer.appendChild(fileItem)
-
-//}
 function renderCorrAttachmentFile(i, index) {
  
 

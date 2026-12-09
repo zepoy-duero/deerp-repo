@@ -1,4 +1,4 @@
-﻿@{
+﻿﻿@{
 Layout = "_Layout";
 ViewData["Title"] = "Ticket";
 }
@@ -8,9 +8,9 @@ ViewData["Title"] = "Ticket";
         padding-left: 0 !important;
     }
     /* .modal-content {
-            height: 100vh;
-            width: auto
-        } */
+                height: 100vh;
+                width: auto
+            } */
 
     /* Sidebar */
     .modalNavSidebar {
@@ -63,17 +63,18 @@ ViewData["Title"] = "Ticket";
         border-top-left-radius: 10px;
         border-top-right-radius: 10px;
     }
-    .top-card-title{
+
+    .top-card-title {
         font-weight: bold;
         font-size: 16px !important;
         color: #002e5a;
     }
+
     .section-title {
         font-weight: bold;
         font-size: 18px;
         margin-bottom: 4px;
         color: #002e5a;
-       
         background-color: lightblue;
         border-top-left-radius: 10px;
         border-top-right-radius: 10px;
@@ -83,10 +84,10 @@ ViewData["Title"] = "Ticket";
         height: 120px;
     }
     /* .active{
-            background-color: #002e5a;
-            border-color: #002e5a;
-            color: white;
-        } */
+                background-color: #002e5a;
+                border-color: #002e5a;
+                color: white;
+            } */
     /* Attachments */
     .attachment-box {
         border: 2px dashed #ced4da;
@@ -164,7 +165,7 @@ ViewData["Title"] = "Ticket";
 @* @{
     await Html.RenderPartialAsync("~/Views/Ticket/UserView/UpdateTicketUserViewModal.cshtml");
 } *@
- @{
+@{
     // await Html.RenderPartialAsync("~/Views/Ticket/_UpdateTicketModalTest.cshtml");
     await Html.RenderPartialAsync("~/Views/Ticket/_UpdateTicketModal.cshtml");
 }
@@ -176,43 +177,44 @@ ViewData["Title"] = "Ticket";
     await Html.RenderPartialAsync("~/Views/Ticket/Shared/_FilePreviewModal.cshtml");
 }
 
-<div class="container">   
-        <div class="page-inner" id="pageInner" style="height: 100% !important; overflow:auto">
-            <div class="flex-column align-items-center">
-                        <div class="row d-flex justify-content-between align-items-center">
-                            <!-- Title -->
-                            <div class="col">
-                                <h5 class="page-title mb-3 fs-5 fw-bolder text-main">
-                                            Tickets - 
-                                            <span class="bg-danger text-white p-2">
-                                                <i class="bi bi-exclamation-triangle-fill text-warning"></i>
-                                                This Module Under Development</span>
-                                </h5>
+<div class="container">
+    <div class="page-inner" id="pageInner" style="height: 100% !important; overflow:auto">
+        <div class="flex-column align-items-center">
+            <div class="row d-flex justify-content-between align-items-center">
+                <!-- Title -->
+                <div class="col">
+                    <h5 class="page-title mb-3 fs-5 fw-bolder text-main">
+                        Tickets -
+                        <span class="bg-danger text-white p-2">
+                            <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                            This Module Under Development
+                        </span>
+                    </h5>
+                </div>
+                <div class="col text-end ms-auto">
+                    <div id="TicketsTotal" class="container">
+                        <div id="" class="btn rounded-pill bg-main text-white">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Loading...</span>
                             </div>
-                            <div class="col text-end ms-auto">
-                                <div id="TicketsTotal" class="container">
-                                    <div id="" class="btn rounded-pill bg-main text-white">
-                                        <div class="spinner-border spinner-border-sm" role="status">
-                                            <span class="visually-hidden">Loading...</span>
-                                        </div>
-                                        <span class="blink align-middle ms-2">Loading...</span>
-                                    </div>
-                                </div>
-                            </div>
+                            <span class="blink align-middle ms-2">Loading...</span>
                         </div>
+                    </div>
+                </div>
+            </div>
             <div class="card mt-3">
-                <div class="row d-flex justify-content-between align-items-center">                
+                <div class="row d-flex justify-content-between align-items-center">
                     <div class="col">
-                       
-                            <button disabled id="openCreateTicketModal" class="btn btn-sm ms-4 mt-4 btn-danger text-nowrap text-white" data-bs-toggle="modal" data-bs-target="#createTicketModal">
-                                <i class="bi bi-plus"></i> New Ticket
 
-                            </button>
-                 
-                      
+                        <button disabled id="openCreateTicketModal" class="btn btn-sm ms-4 mt-4 btn-danger text-nowrap text-white" data-bs-toggle="modal" data-bs-target="#createTicketModal">
+                            <i class="bi bi-plus"></i> New Ticket
+
+                        </button>
+
+
                         @{
                             await Html.RenderPartialAsync("~/Views/Ticket/Table/_TicketTableFilters.cshtml");
-                       
+
                         }
                         @{
                             await Html.RenderPartialAsync("~/Views/Ticket/Table/_TicketTable.cshtml");
@@ -231,11 +233,11 @@ ViewData["Title"] = "Ticket";
     @* <script src="~/js/ticket/test.js"></script> *@
     <script src="~/js/ticket/approval.js"></script>
     <script src="~/js/ticket/ticket-correspondence.js"></script>
-  
+
     <script src="~/js/ticket/ticket-event-handlers.js" asp-append-version="true"></script>
-  
+
     <script src="~/js/ticket/ticket.js" asp-append-version="true"></script>
-  
+
 }
 
 @* @section Scripts {
@@ -283,4 +285,3 @@ ViewData["Title"] = "Ticket";
 <script src="~/js/ticket/refactored/app.js"></script>
 
 } *@
-

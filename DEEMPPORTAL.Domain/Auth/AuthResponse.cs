@@ -2,6 +2,9 @@
 
 public class AuthResponse
 {
+	//	public int? ORG_CODE { get; set; }
+	//	public int? LOC_CODE { get; set; }
+	//	public int? DEPT_CODE { get; set; }
 	public int USER_CODE { get; set; }
 	public string EMAIL_ADDRESS { get; set; } = string.Empty;
 	public string USERNAME { get; set; } = string.Empty;

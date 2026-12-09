@@ -25,5 +25,6 @@ public class AppProfile : AutoMapper.Profile
         CreateMap<MenuViewModel, MenuRequest>();
         CreateMap<TicketModel, CreateTicketParams>();
         CreateMap<TicketViewModel, UpdateTicketParams>();
+        CreateMap<TicketEmailNotificationModel, EmailNotificationParams>();
     }
 }

@@ -1,8 +1,8 @@
-﻿<button type="button" data-bs-toggle="offcanvas" data-bs-target="#ticketCorrespondenceOffcanvas" data-bs-tooltip="tooltip" title="Ticket Correspondence" id="showTicketCorrBtn" class="btn btn-sm btn-primary rounded-top">
+﻿<button type="button" data-bs-toggle="offcanvas" data-bs-target="#devTicketCorrespondenceOffcanvas" data-bs-tooltip="tooltip" title="Ticket Correspondence" id="showTicketCorrBtn" class="btn btn-sm btn-primary rounded-top">
     User Correspondence <i class="bi bi-chat-left-text-fill ms-2"></i>
 </button>
 
-<div style="width: 650px !important; visibility: hidden;" class="offcanvas offcanvas-end" tabindex="-1" id="ticketCorrespondenceOffcanvas" aria-labelledby="offcanvasExampleLabel" aria-hidden="true">
+<div style="width: 650px !important; visibility: hidden;" class="offcanvas offcanvas-end" tabindex="-1" id="devTicketCorrespondenceOffcanvas" aria-labelledby="offcanvasExampleLabel" aria-hidden="true">
     <div class="offcanvas-header bg-danger text-light">
         <h5 class="offcanvas-title small fw-bold" id="offcanvasExampleLabel">User Correspondence</h5>
         <button type="button" class="btn-close btn-close-white text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
@@ -71,37 +71,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- 5. Removed bottom-0 and position-sticky; flex-shrink-0 keeps it locked at the bottom -->
-            @* <div class="card-footer p-4 flex-shrink-0 bg-white border-top">
-                <!-- Main wrapper containing both the textarea and the attached files -->
-                
-                    <!-- Textarea input field -->
-                    <textarea id="devCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
-                    <!-- File input element (Hidden) -->
-                    <input id="devCorrespondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
-                    <div class="card">
-                        <div class="d-flex flex-column" id="devCorrespondenceAttachmentSelectedFileContainer"></div>
-                    </div>
-               
-
-                <!-- Action Buttons Row -->
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <button type="button" id="addDevCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
-                            <i class="bi bi-paperclip me-1"></i>ADD ATTACHMENT
-                        </button>
-                    </div>
-                    <div class="ms-auto">
-                        <button type="button" id="clearDevCorrespondenceBtn" class="btn btn-danger btn-sm me-2">
-                            <i class="bi bi-arrow-clockwise me-1"></i> Clear
-                        </button>
-                        <button id="postDevCorrespondenceBtn" type="button" class="btn btn-main btn-sm">
-                            <i class="bi bi-send me-2"></i>Post
-                        </button>
-                    </div>
-                </div>
-            </div> *@
             <div class="card-footer p-4 bottom-0 position-sticky bg-white border-top">
                 <!-- Main wrapper containing both the textarea and the attached files -->
                 <!-- Textarea input field -->

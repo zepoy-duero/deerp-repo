@@ -3,10 +3,17 @@ using DEEMPPORTAL.Common;
 using DEEMPPORTAL.Domain;
 using DEEMPPORTAL.Domain.Library;
 using DEEMPPORTAL.Domain.Ticket;
-
+using DocumentFormat.OpenXml.ExtendedProperties;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using System.Data;
+using System.IdentityModel.Tokens.Jwt;
 using System.Net.Mail;
+using System.Security.Claims;
+using System.Text;
+
 
 
 
@@ -14,12 +21,16 @@ namespace DEEMPPORTAL.Application.Ticket;
 
 public class TicketService(ITicketRepository ticketRepository,
     EmailService emailService, 
+    IConfiguration configuration,
     CurrentUser cu
     ) : ITicketService
 {
     private readonly ITicketRepository _ticketRepository = ticketRepository;
     private readonly EmailService _emailService = emailService;
     private readonly CurrentUser _cu = cu;
+    private readonly string _jwtKey = configuration.GetSection("Jwt:Key").Value ?? "";
+    private readonly string _jwtIssuer = configuration.GetSection("Jwt:Issuer").Value ?? "";
+    private readonly string _jwtAudience = configuration.GetSection("Jwt:Audience").Value ?? "";
     public async Task<TicketResponse> CreateTicketAsync(CreateTicketParams request)
     {
 
@@ -38,6 +49,10 @@ public class TicketService(ITicketRepository ticketRepository,
     public async Task<IEnumerable<TicketSelectOptions>> GetUserOptionsAsync()
     {
         return await _ticketRepository.GetUserOptionsAsync();
+    }
+    public async Task<IEnumerable<TicketSelectOptions>> GetManagmentAuthorizedUserListAsync()
+    {
+        return await _ticketRepository.GetManagmentAuthorizedUserListAsync();
     }
     public async Task<IEnumerable<TicketSelectOptions>> GetAssigneeOptionsAsync(int OrgCode, int LocCode, int DeptCode)
     {
@@ -75,6 +90,7 @@ public class TicketService(ITicketRepository ticketRepository,
     {
         return await _ticketRepository.SendManagementEmailNotificationAsync(request);
     }
+   
     public async Task<TicketResponse> UpdateTicketAsync(UpdateTicketParams ticket)
     {
         var updatedTicket = await _ticketRepository.UpdateTicketAsync(ticket);
@@ -180,6 +196,10 @@ public class TicketService(ITicketRepository ticketRepository,
     {
         return await _ticketRepository.GetCorrespondenceAttachmentAsync(AttachmentId);
     }
+    public async Task<string> GetDeptManagerNameAsync(int userCode)
+    {
+        return await _ticketRepository.GetDeptManagerNameAsync(userCode);
+    }
     public async Task<TicketCorrespondence?> InsertAsync(TicketCorrespondenceRequest model)
     {
         return await _ticketRepository.InsertAsync(model);
@@ -191,5 +211,63 @@ public class TicketService(ITicketRepository ticketRepository,
     public async Task<bool> DeleteAsync(DeleteTicketCorrespondenceRequest model)
     {
         return await _ticketRepository.DeleteAsync(model);
+    }
+    // 1. Generate the JWT for the email link
+    public string GenerateApprovalToken(int TicketId, string RecipientName)
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtKey));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256Signature);
+ 
+
+        var claims = new[]
+        {
+            new Claim(ClaimTypes.NameIdentifier, RecipientName),
+            new Claim("TicketId", TicketId.ToString()),
+            new Claim("Purpose", "TicketApproval") // Prevents token reuse elsewhere
+       
+        };
+
+        var token = new JwtSecurityToken(
+            _jwtIssuer,
+            _jwtAudience,
+            claims,
+            notBefore: DateTime.UtcNow,
+                expires: DateTime.UtcNow.AddHours(24),
+                signingCredentials: creds
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    // 2. Validate the JWT when the manager clicks the link
+    public ClaimsPrincipal? ValidateApprovalToken(string token)
+    {
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var key = Encoding.UTF8.GetBytes(_jwtKey);
+
+        try
+        {
+            var principal = tokenHandler.ValidateToken(token, new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(key),
+                ValidateIssuer = true,
+                ValidIssuer = _jwtKey,
+                ValidateAudience = true,
+                ValidAudience = _jwtAudience,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
+            }, out _);
+
+            // Ensure this token was specifically created for ticket approval
+            if (principal.FindFirst("Purpose")?.Value != "TicketApproval")
+                return null;
+
+            return principal;
+        }
+        catch
+        {
+            return null; // Token expired, tampered with, or invalid
+        }
     }
 }

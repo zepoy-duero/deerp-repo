@@ -26,7 +26,7 @@ public class EmployeeDirectoryRepository(ConnectionPool cp, CurrentUser cu) : IE
 
         await conn.OpenAsync();
 
-        const string storedProcedure = "CLOUD_v1_ERP_EMPLOYEE_DIRECTORY_sel";
+        const string storedProcedure = "TEST_CLOUD_v1_ERP_EMPLOYEE_DIRECTORY_sel";
         var parameters = new
         {
             ORG_CODE = orgCode,

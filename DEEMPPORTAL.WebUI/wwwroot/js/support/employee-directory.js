@@ -6,7 +6,7 @@ let locations = [];
 let departments = [];
 var emps = [];
 var certifiedUserToRemove = null;
-var certifiedUserNameToRemove =''
+var certifiedUserNameToRemove = ''
 var isPageReload = true;
 var selectedEmp = null;
 var isHR = false;
@@ -19,8 +19,8 @@ $(async function () {
     await loadLocations();
     await loadDepartments();
     await currentPageRequest();
-   
-   
+
+
     isPageReload = false;
     // Event bindings
     $("#select-organization").on("change", async (e) => {
@@ -31,7 +31,7 @@ $(async function () {
         await currentPageRequest();
     });
     $("#select-location").on("change", async () => {
-        console.log($("#select-location").val())
+        //console.log($("#select-location").val())
         showSpinner()
         if ($("#select-location").val() == 11) {
             $("#select-department").val('17');
@@ -53,7 +53,7 @@ $(async function () {
     });
     //firefighter event listeners
     $("#addFirefighterModal").on('show.bs.modal', async function () {
-      await  createUserSelectOptions();
+        await createUserSelectOptions();
 
     });
     $('#addFirefighterModal').on('hidden.bs.modal', function () {
@@ -65,20 +65,20 @@ $(async function () {
             let newFirefighter = await addCertifiedFirefighter();
             console.log(newFirefighter)
             toastr.success("Successfully added a new Certified Firefighter Employee");
-           
-               
+
+
             $("#closeAddModal").click();
             prependEmployeeCardList(newFirefighter);
             resetAddFirefighterBtn
             //showSpinner()
             //await getAllEmployeeFirefighters();
-           
+
         } catch (error) {
             toastr.error("Error adding certified firefighter: " + error.message);
 
         }
     });
-   
+
     $("#chooseFirefighterEmployeeBtn").on("click", function () {
         $("#FirefighterSearchInput").focus();
     })
@@ -93,7 +93,7 @@ $(async function () {
     $("#confirmationModal").on("hidden.bs.modal", function () {
         this.blur();
     })
-   
+
     $("#confirmAction").on("click", async function () {
         if (await $.get(`${empFirefighterUrl}/remove-certified-firefighter`
             , { USER_CODE: certifiedUserToRemove })) {
@@ -104,7 +104,7 @@ $(async function () {
             toastr.error("Failed to removed " + certifiedUserNameToRemove + " from the list")
         }
     });
-  
+
 });
 function confirmRemove(event) {
     event.preventDefault();
@@ -138,13 +138,13 @@ async function currentPageRequest() {
 
     switch (getCurrentPageRoute()) {
         case empDirectoryUrl:
-                        await getAllEmployeeDirectory();
+            await getAllEmployeeDirectory();
             break;
         case empFirefighterUrl:
-                        await getAllEmployeeFirefighters();
+            await getAllEmployeeFirefighters();
             break;
         case empFirstAiderUrl:
-                        await getAllEmployeeFirstAiders();
+            await getAllEmployeeFirstAiders();
             break;
     }
 }
@@ -162,23 +162,23 @@ function filterByStatus() {
                 .closest('[class^="col-"]')
                 .toggle(status.includes(''));
         });
-      
-    } else {
-         $("#employeeContainer .card").each(function () {
-                const status = $(this)
-                    .find("#emp_status")
-                    .text()
-                    .toLowerCase();
-                // Hide/show the column wrapper
-                $(this)
-                    .closest('[class^="col-"]')
-                 .toggle(status.includes(value));
 
-            
-         });
-        
+    } else {
+        $("#employeeContainer .card").each(function () {
+            const status = $(this)
+                .find("#emp_status")
+                .text()
+                .toLowerCase();
+            // Hide/show the column wrapper
+            $(this)
+                .closest('[class^="col-"]')
+                .toggle(status.includes(value));
+
+
+        });
+
     }
-   
+
 }
 
 // ---------------- HELPERS ----------------
@@ -216,43 +216,59 @@ async function loadDepartments() {
         orgCode: $("#select-organization").val(),
         locCode: $("#select-location").val()
     });
-    createSelectOptions("select-department", filteredDept); 
+    createSelectOptions("select-department", filteredDept);
 }
 function createSelectOptions(selector, data) {
-    
+
     let html = `<option value="0">All</option>`;
     //let html = (selector === "select-organization")
     //    ? ""
     //    : `<option value="0">All</option>`;
-
+    let org = $("#select-organization").val();
     switch (selector) {
-                case "select-organization":
-                    for (const item of data) {
-                        if (item.VALUE == CurrentUser.ORG_CODE) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
-                        else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
-                    }
-            $("#" + selector).html(html).val(CurrentUser.ORG_CODE).trigger("change");
-                    break;
-                case "select-location":
-
-                    for (const item of data) {
-                        if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
-                        else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
-                    }
-                    $("#" + selector).html(html);
-                    break;
-        case "select-department":
-                    if ($("#select-location").val() == 11) {
-                        html = '';
-                    }
-                    for (const item of data) {
-                        if (item.VALUE == 19) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
-                        else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
-                    }
-                    $("#" + selector).html(html);
-                    break;
+        case "select-organization":
+            for (const item of data) {
+                if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+                else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
             }
-   
+            $("#" + selector).empty().html(html);
+            break;
+        case "select-location":
+            if (org == 10 || org == 8) {
+                for (const item of data) {
+                    html += `<option value="${item.VALUE}">${item.TEXT}</option>`
+                }
+            } else {
+             for (const item of data) {
+                
+                                if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+                                else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
+               
+                
+                        }
+            }
+           
+            $("#" + selector).empty().html(html);
+            break;
+        case "select-department":
+            if (org == 10 || org == 8) {
+                for (const item of data) {
+                    html += `<option value="${item.VALUE}">${item.TEXT}</option>`
+                }
+            } else {
+                 if ($("#select-location").val() == 11) {
+                                html = '';
+                  }
+                            for (const item of data) {
+                                if (item.VALUE == 19) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+                                else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
+                            }          
+            }
+           
+            $("#" + selector).empty().html(html);
+            break;
+    }
+
 }
 function getCurrentPageRoute() {
     const params = window.location.pathname;
@@ -261,7 +277,7 @@ function getCurrentPageRoute() {
 
 // ---------------- EMPLOYEE LIST ----------------
 async function getAllEmployeeDirectory() {
-    
+
     const filterParams = {
         orgCode: $("#select-organization").val(),
         locCode: $("#select-location").val(),
@@ -273,14 +289,14 @@ async function getAllEmployeeDirectory() {
     showTotalRecordsSpinner()
     let employeeList = await $.get(
         `${empDirectoryUrl}/getAllEmployeeDirectory`,
-            filterParams
+        filterParams
     );
-   
+    console.log(employeeList)
     showTotalRecords(employeeList.length);
     await render("employeeContainer", employeeList);
-    
-    
-    
+
+
+
     //$("#summary").empty().append(employeeList.length)
 }
 async function getAllEmployeeFirefighters() {
@@ -319,17 +335,17 @@ async function getAllEmployeeFirstAiders() {
     );
 
     showTotalRecords(employeeList.length);
-   await render("employeeContainer", employeeList);
+    await render("employeeContainer", employeeList);
 }
 function showTotalRecordsSpinner() {
     $("#EmployeeDirectoryTotal").empty().append(
-            `<div id="" class="btn rounded-pill bg-main text-white text-center">
+        `<div id="" class="btn rounded-pill bg-main text-white text-center">
                   <div class="spinner-border spinner-border-sm" role="status">
                       <span class="visually-hidden">Loading...</span>
                   </div>
                         <span class="blink align-middle ms-2">Loading...</span>
              </div>`
-        )
+    )
 }
 function activateButtonSpinner(selector) {
     $(selector).prop('disabled', true);
@@ -365,11 +381,11 @@ async function render(containerId, employees) {
     emps = employees
     if (employees.length >= 1) {
         container.innerHTML = employees.map(createCard).join("");
-    
+
     } else {
         $(container).empty().append(`<div class="text-center">No data found</div>`)
     }
-    
+
 }
 function prependEmployeeCardList(employees) {
     let empCard = createCard(employees[0]);
@@ -384,10 +400,10 @@ async function getProfilePic(EMP_CODE) {
     console.log(empPhoto)
 }
 async function addCertifiedFirefighter() {
-        
-     return await $.get(`${empFirefighterUrl}/add-certified-firefighter`, { USER_CODE: selectedEmp });
-      
-      
+
+    return await $.get(`${empFirefighterUrl}/add-certified-firefighter`, { USER_CODE: selectedEmp });
+
+
 }
 async function getUserOptions() {
     let usersOptions = await $.get(`/MyTickets/get-user-options`);
@@ -405,10 +421,10 @@ function employeeFirefighterSelected(event) {
     selectedEmp = event.target.dataset.value;
     $("#selectFirefighters").val(selectedEmp);
     $("#chooseFirefighterEmployeeBtn").empty().append(event.target.innerHTML);
-   
+
     console.log(selectedEmp);
 
-   
+
 }
 
 
@@ -435,7 +451,7 @@ async function createUserSelectOptions() {
             options += `<li onclick="employeeFirefighterSelected(event)" class="dropdown-item" data-value="${i.VALUE}">${i.TEXT}</li>`;
         }
     });
-   
+
     $("#selectFireFighterEmployee").empty().append(options);
 }
 
@@ -444,17 +460,19 @@ async function createUserSelectOptions() {
 /* ===============================
    Card Template
 =============================== */
- function createCard(emp) {
-    
+function createCard(emp) {
+
     return `
         <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 employee-col">
             <div id="empCard" class="card border-${emp.IS_ACTIVE ? 'primary' : 'secondary'} text-center shadow-sm h-90 position-relative">
                 <div class="card-body">                    
                     <div class="position-relative">
+                     
                         <img src="data:image/jpg;base64,${emp.EMP_PHOTO}"
-                             class="position-relative rounded-circle"
-                             style="width:110px;height:110px;object-fit:cover;border: 3px solid ${emp.IS_ACTIVE ? '#198754' : '#6861ce'};" />
-       
+                            class="position-relative rounded-circle"
+                            style="width:110px;height:110px;object-fit:cover;border: 3px solid ${emp.IS_ACTIVE ? '#198754' : '#6861ce'};" />
+                      
+                       
                     </div>
 
                     <div class="text-truncate">
@@ -498,9 +516,9 @@ async function createUserSelectOptions() {
                     </div>
 
                 </div>
-                ${isHR && getCurrentPageRoute() == '/support/certified-firefighting-operator' 
-                ?
-                `<div  class="card-footer card-footer-sm align-item-end">
+                ${isHR && getCurrentPageRoute() == '/support/certified-firefighting-operator'
+            ?
+            `<div  class="card-footer card-footer-sm align-item-end">
                     <button
                         onmouseover="this.style.color='red',this.style.fontWeight='bold'"
                         onmouseout="this.style.color='black',this.style.fontWeight='normal'"
@@ -511,7 +529,7 @@ async function createUserSelectOptions() {
                         Remove <i class="bi bi-trash text-danger"></i>
                     </button>
                 </div>` : ''
-                }
+        }
                 
             </div>
         </div>`;

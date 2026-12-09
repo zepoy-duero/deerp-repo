@@ -218,7 +218,7 @@ public class FetchOnlyOneRepository(ConnectionPool cp, CurrentUser cu) : IFetchO
         const string storedProcedure = "SELECT dbo.GetUserEmailAddressByUserId(@USER_CODE)";
         var parameters = new
         {
-            USER_CODE = _cu.UserId,
+            USER_CODE = userCode,
         };
 
         var retVal = await conn.ExecuteScalarAsync<string>(

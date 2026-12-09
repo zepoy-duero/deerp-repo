@@ -59,6 +59,7 @@ public class LoginRepository(IConfiguration configuration) : ILoginRepository
 				new Claim(ClaimTypes.Email, user.EMAIL_ADDRESS),
 				new Claim(ClaimTypes.Role, user.ROLE),
 				new Claim(ClaimTypes.Name, user.USERNAME),
+		
 				new Claim("PERSONNEL_NAME", user.PERSONNEL_NAME),
 				new Claim("DEPARTMENT", user.DEPARTMENT),
 				new Claim("USER_CODE", user.USER_CODE.ToString()),

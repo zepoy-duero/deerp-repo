@@ -10,12 +10,8 @@
         </div>
     </div>
     <div class="card-footer p-4 bottom-0 position-sticky bg-white border-top">
-       
-        @* @{
-            await Html.RenderPartialAsync("~/Views/Ticket/UserView/_CorrespondenceAttachment.cshtml");
-        }  *@
         <!-- Textarea input field -->
-        <textarea id="userCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
+        <textarea id="userCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Add correspondence here..."></textarea>
         <!-- File input element (Hidden) -->
         <input id="userCorrespondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
         <div class="card">
@@ -23,13 +19,13 @@
         </div>
         <!-- Action Buttons Row -->
         <div class="d-flex justify-content-between align-items-center">
-            <div>
+            <div class="p-2">
                 <!-- Attachment button moved next to actions or bottom-left depending on your design logic -->
-                @* <button type="button" id="addUserCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
+                <button type="button" id="addUserCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
                     <i class="bi bi-paperclip me-1"></i>ADD ATTACHMENT
-                </button> *@
+                </button> 
             </div>
-            <div class="ms-auto">
+            <div class="ms-auto p-2">
                 <button type="button" id="clearUserCorrespondenceBtn" class="btn btn-danger btn-sm me-2">
                     <i class="bi bi-arrow-clockwise me-1"></i> Clear
                 </button>
@@ -39,6 +35,4 @@
             </div>
         </div>
     </div>
-
-
 </div>

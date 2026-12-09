@@ -1,6 +1,4 @@
-﻿@{
-    await Html.RenderPartialAsync("~/Views/Ticket/UpdateTicketComponents/_ManagementApprovalPage.cshtml");
-}
+﻿
 <div id="ticketApproval" class="card  section-card">
     <div class="card-header  section-title text-main border-2 d-flex justify-content-between align-items-center">
         <div class="d-inline-flex">
@@ -8,104 +6,102 @@
 
         </div>
         <div class="d-inline-flex form-check form-switch ms-auto">
-            <input class="form-check-input" type="checkbox" role="switch" id="toggleEditApprovals">
-            <label class="form-check-label" for="toggleEditApprovals">Edit Mode</label>
+            @if (User.IsInRole("Manager") || User.IsInRole("Super Admin") || User.IsInRole("Manager - HR"))
+            {
+                <input class="form-check-input" type="checkbox" role="switch" id="toggleEditApprovals">
+                <label class="form-check-label" for="toggleEditApprovals">Edit Mode</label>
+            }
+
         </div>
     </div>
 
-       
-        <div class="card-body">
-            <div class="container-fluid">
-                <!-- DEPARTMENT MANAGER SECTION -->
-                <div class="row g-4 align-items-start">
-                    <div class="col-md-5 col-lg-4">
-                        <label id="displayDeptMgnrName" for="approveByManager" class="form-label small fw-bold">
-                            Department Manager(Riyaz Ahmed)
-                        </label>
-                        <div class="input-group mb-3">
-                          
-                            <select id="approveByManager" class="form-select input-group-select bg-light fw-semibold" disabled>
-                                <option selected value="0">⏳ Pending</option>
-                                <option value="1">✅ Approved</option>
-                                <option value="2">❌ Rejected</option>
-                            </select>
-                        </div>
 
-                        <div class="form-check form-switch mt-3">
-                            <input class="form-check-input" type="checkbox" id="isManagementApproval" role="switch">
-                            <label class="form-check-label fw-medium text-dark" for="isManagementApproval">
-                                Requires Management Approval
-                            </label>
-                        </div>
+    <div class="card-body">
+        <div class="container-fluid">
+            <!-- DEPARTMENT MANAGER SECTION -->
+            <div class="row g-4 align-items-start">
+                <div class="col-md-5 col-lg-4">
+                    <label id="displayDeptMgnrName" for="approveByManager" class="form-label small text-capitalize fw-bold text-nowrap">
+                        Department Manager(Riyaz Ahmed)
+                    </label>
+                    <div class="input-group mb-3">
+
+                        <select id="approveByManager" class="form-select input-group-select bg-light fw-semibold" disabled>
+                            <option selected value="0">⏳ Pending</option>
+                            <option value="1">✅ Approved</option>
+                            <option value="2">❌ Rejected</option>
+                        </select>
+                    </div>
+                    <div class="form-check form-switch mt-3 @((User.IsInRole("Manager") || User.IsInRole("Super Admin")|| User.IsInRole("Manager - HR")) ? "" : "d-none")">
+                        <input class="form-check-input" type="checkbox" id="isManagementApproval" role="switch">
+                        <label class="form-check-label fw-medium text-dark" for="isManagementApproval">
+                            Requires Management Approval
+                        </label>
                     </div>
 
-                    <div class="col-md-7 col-lg-6">
-                        <label class="form-label small fw-bold" for="ManagerRemarksField">
-                            Remarks
-                        </label>
-                        <textarea class="form-control fs-6" id="ManagerRemarks" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
-                    </div>
                 </div>
 
-                <!-- MANAGEMENT APPROVAL SECTION (HIDDEN BY DEFAULT) -->
-                <div id="managementApprovalRequired" class="border-top mt-4 pt-4 d-none">
-                    <h6 class="text-uppercase tracking-wider text-muted fw-bold small mb-3">
-                        <i class="bi bi-layers-half me-2"></i>Management Approval
-                    </h6>
+                <div class="col-md-7 col-lg-6">
+                    <label class="form-label small fw-bold" for="ManagerRemarksField">
+                        Department Manager Remarks
+                    </label>
+                    <textarea class="form-control fs-6" id="ManagerRemarks" rows="4" placeholder="Add approval or rejection notes here..."></textarea>
+                </div>
+            </div>
+            <!-- MANAGEMENT APPROVAL SECTION (HIDDEN BY DEFAULT) -->
+            <div id="managementApprovalRequired" class="border-top mt-4 pt-4 d-none">
+                <h6 class="text-uppercase tracking-wider text-muted fw-bold small mb-3">
+                    <i class="bi bi-layers-half me-2"></i>Management Approval
+                </h6>
+                <div class="row g-4 align-items-start">
+                    <!-- Management Selector & Action -->
+                    <div class="col-md-5 col-lg-4">
+                        <label class="form-label small fw-bold">Assigned Authority</label>
+                        <div class="input-group mb-2 w-100">
+                            <span class="input-group-text bg-white text-muted">
+                                <i class="bi bi-person-badge"></i>
+                            </span>
+                            <select id="ManagementAssignedAuthority" class="form-select">
+                                <option> --Choose here-- </option>
 
-                    <div class="row g-3 mb-3">
-                        <!-- Management Selector & Action -->
-                        <div class="col-md-5 col-lg-4">
-                            <label class="form-label small fw-bold">Assigned Authority</label>
-                            <div class="input-group mb-2 w-100">
-                               
-                                    <span class="input-group-text bg-white text-muted">
-                                        <i class="bi bi-person-badge"></i>
-                                    </span>
-                                    <select id="ManagementAssignedAuthority" class="form-select">
-                                        <option>Saleem Ahmed</option>
-                                        <option>Ali Dahbashi</option>
-                                        <option>Fahad Ali Dahbashi </option>
-                                    </select>
+                            </select>
 
                             <button id="notifyManagementAuthorizedUserBtn" type="button" class="btn btn-outline-primary ms-1">
-                                    <i class="bi bi-send-fill me-1"></i> Notify
-                                </button>
-                            </div>
+                                <i class="bi bi-send-fill me-1"></i> Notify
+                            </button>
+                        </div>
+                        <label class="form-label fw-medium small">Status</label>
+                        <div id="managementApprovalLink"></div>
+                        <div class="input-group mb-2 w-100">
 
-                            <label class="form-label fw-medium small">Status</label>
-                            <div class="input-group mb-2 w-100">
-                                <span class="input-group-text bg-white text-muted">
-                                    <i class="bi bi-activity"></i>
-                                </span>
-                                <input type="text" id="approvalStatus" class="form-control text-center" value="Pending Action" readonly />
-                                @* <button class="btn btn-outline-primary" type="button" title="Edit Status">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button> *@
-                            </div>
-
-                            <label class="form-label small fw-bold">Date of Approval</label>
-                            <div class="input-group w-100">
-                                <span class="input-group-text bg-white text-muted">
-                                    <i class="bi bi-calendar3"></i>
-                                </span>
-                                <input type="text" id="dateOfApproval" class="form-control text-center" value="15/09/2026" placeholder="DD/MM/YYYY" />
-                            </div>
+                            <span class="input-group-text bg-white text-muted">
+                                <i class="bi bi-activity"></i>
+                            </span>
+                            <input type="text" id="approvalStatus" class="form-control text-center" value="Pending Action" readonly />
                         </div>
 
-                        <!-- Status Indicator -->
-                        <div class="col-md-7 col-lg-6">
-                            <label class="form-label small fw-bold" for="ManagementRemarks">Remarks</label>
-                            <textarea class="form-control fs-6 w-100" id="ManagementRemarks" rows="3" placeholder="Add approval or rejection notes here..."></textarea>
+                        <label class="form-label small fw-bold">Date of Approval</label>
+                        <div class="input-group w-100">
+                            <span class="input-group-text bg-white text-muted">
+                                <i class="bi bi-calendar3"></i>
+                            </span>
+                            <input type="text" id="dateOfApproval" class="form-control text-center" value="15/09/2026" placeholder="DD/MM/YYYY" />
                         </div>
-                    @* <a class="btn btn-sm btn-link" type="button" href="#managementApprovalModal" data-bs-toggle="modal">Test Approval Page</a> *@
-                      
                     </div>
-                  
+
+                    <!-- Status Indicator -->
+                    <div class="col-md-7 col-lg-6">
+                        <label class="form-label small fw-bold" for="ManagementRemarks">Management Remarks</label>
+                        <textarea disabled class="form-control fs-6 w-100" id="ManagementRemarks" rows="4" placeholder="Management's approval or rejection notes here..."></textarea>
+                    </div>
+                    @* <a class="btn btn-sm btn-link" type="button" href="#managementApprovalModal" data-bs-toggle="modal">Test Approval Page</a> *@
+
                 </div>
 
             </div>
-  
+        </div>
+      
+
     </div>
 
 </div>

@@ -1,0 +1,759 @@
+﻿<style>
+    /* =========================================================
+               TICKET MODAL - PROFESSIONAL ENTERPRISE UI
+               Bootstrap 5.1 compatible
+            ========================================================= */
+
+    :root {
+        --ticket-primary: #173f5f;
+        --ticket-primary-light: #eef5fa;
+        --ticket-border: #e5e9ef;
+        --ticket-bg: #f6f8fb;
+        --ticket-text: #263238;
+        --ticket-muted: #718096;
+        --ticket-danger: #dc3545;
+    }
+
+    /* ---------- MODAL ---------- */
+
+    #editTicketModal .modal-content {
+        border: 0;
+        border-radius: 0;
+        background: var(--ticket-bg);
+        overflow: hidden;
+    }
+
+    /* #editTicketModal .modal-header {
+            min-height: 64px;
+            padding: 0 24px;
+            border: 0;
+            background: var(--ticket-primary) !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,.12);
+            z-index: 20;
+        } */
+
+    #editTicketModal .modal-title {
+        font-size: 15px;
+        letter-spacing: .1px;
+        max-width: calc(100vw - 100px);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+
+    #editTicketModal .modal-body {
+        padding: 22px 24px 90px;
+        overflow-y: auto;
+        background: var(--ticket-bg);
+    }
+
+    /* ---------- FORM ---------- */
+
+    #editTicketForm {
+        width: 100%;
+    }
+
+    #editTicketModal .form-label {
+        color: #52606d;
+        /* font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 7px; */
+        text-transform: uppercase;
+        letter-spacing: .35px;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 4px;
+        /* color: #002e5a; */
+    }
+
+    #editTicketModal .form-control,
+    #editTicketModal .form-select {
+        min-height: 40px;
+        border: 1px solid var(--ticket-border);
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ticket-text);
+        font-size: 13px;
+        box-shadow: none;
+        transition: .15s ease;
+    }
+
+        #editTicketModal .form-control:focus,
+        #editTicketModal .form-select:focus {
+            border-color: #7ca8c7;
+            box-shadow: 0 0 0 3px rgba(23,63,95,.08);
+        }
+
+    /* ---------- READ-ONLY FIELDS ---------- */
+
+    #editTicketModal .form-control-plaintext {
+        min-height: 40px;
+        padding: 9px 12px;
+        border: 1px solid var(--ticket-border);
+        border-radius: 7px;
+        background: #f8fafc;
+        color: #263238 !important;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none !important;
+    }
+
+        #editTicketModal .form-control-plaintext:disabled {
+            opacity: 1;
+        }
+
+    /* ---------- CARDS ---------- */
+
+    #editTicketModal .card {
+        border: 1px solid var(--ticket-border) !important;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .04) !important;
+        overflow: hidden;
+    }
+
+    #editTicketModal .card-header {
+        min-height: 48px;
+        max-height: 64px !important;
+        /* padding: 13px 17px; */
+
+        border-bottom: 1px solid var(--ticket-border) !important;
+    }
+
+    #editTicketModal .card-body {
+        padding: 18px;
+    }
+
+    /* ---------- SECTION HEADER ---------- */
+
+    #editTicketModal .section-title {
+        color: var(--ticket-primary) !important;
+        font-size: 12px;
+        font-weight: bold;
+        border-left: 4px solid var(--ticket-primary) !important;
+        padding-left: 14px;
+    }
+
+
+
+    /* ---------- EDIT SWITCH ---------- */
+
+    #toggleEditUserRequest {
+        cursor: pointer;
+    }
+
+        #toggleEditUserRequest:checked {
+            background-color: var(--ticket-primary);
+            border-color: var(--ticket-primary);
+        }
+
+    #editTicketModal .form-check-label {
+        color: #68737d;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* ---------- REMOVE OLD HR LOOK ---------- */
+
+    #editTicketModal hr {
+        display: none;
+    }
+
+    /* ---------- SUBJECT ---------- */
+
+    #ticketSubject {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1f2933 !important;
+    }
+
+    /* ---------- REQUESTED BY DROPDOWN ---------- */
+
+    #displayRequestedByName {
+        width: 100%;
+        min-height: 40px;
+        padding: 9px 12px !important;
+        background: #f8fafc !important;
+    }
+
+        #displayRequestedByName:not(:disabled) {
+            cursor: pointer;
+            background: #fff !important;
+        }
+
+    #editTicketModal .dropdown-menu {
+        border: 1px solid var(--ticket-border);
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(15,23,42,.12);
+    }
+
+    #userSearchInput {
+        min-height: 38px;
+        margin-bottom: 5px;
+    }
+
+    #userList {
+        scrollbar-width: thin;
+    }
+
+        #userList .dropdown-item {
+            padding: 8px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #374151;
+        }
+
+            #userList .dropdown-item:hover {
+                background: var(--ticket-primary-light);
+                color: var(--ticket-primary);
+            }
+
+    /* ---------- SUMMERNOTE ---------- */
+
+    #editTicketModal .note-editor {
+        border: 1px solid var(--ticket-border) !important;
+        border-radius: 8px !important;
+        overflow: hidden;
+        box-shadow: none !important;
+    }
+
+    #editTicketModal .note-toolbar {
+        border-bottom: 1px solid var(--ticket-border) !important;
+        background: #f8fafc !important;
+    }
+
+    #editTicketModal .note-editable {
+        min-height: 170px;
+        font-size: 13px;
+        line-height: 1.65;
+        padding: 14px;
+    }
+
+    /* ---------- ATTACHMENTS ---------- */
+
+    #attachmentsPreviewContainer {
+        height: auto !important;
+        max-height: 210px !important;
+        min-height: 70px;
+        padding: 4px;
+        border: 1px dashed #d7dde5;
+        border-radius: 8px;
+        background: #fafbfc;
+    }
+
+    .file-preview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 10px 12px 10px 10px !important;
+        max-height: 50px !important;
+        margin-bottom: 6px;
+        border: 1px solid var(--ticket-border);
+        border-radius: 7px;
+        background: #fff;
+        transition: .15s ease;
+    }
+
+        .file-preview-item:hover {
+            border-color: #b9c9d8;
+            background: #f8fafc;
+        }
+
+        .file-preview-item .file-info {
+            display: flex;
+            align-items: center;
+            gap: 0px;
+            min-width: 0;
+        }
+
+        .file-preview-item .file-icon {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            flex-shrink: 0;
+            margin-right: 5px;
+        }
+
+        .file-preview-item strong {
+            display: flex;
+            max-width: 500px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            align-items: baseline;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+
+    /* ---------- SIDEBAR ---------- */
+
+    #editTicketModal .ticket-sidebar {
+        position: sticky;
+        top: 0;
+    }
+
+        #editTicketModal .ticket-sidebar .card {
+            margin-bottom: 12px;
+        }
+
+    .ticket-property {
+        padding: 13px 15px;
+    }
+
+    .ticket-property-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #8a96a3;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .ticket-property-value {
+        color: #273444;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    /* ---------- STATUS ---------- */
+
+    #EditTicketStatusBadge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 110px;
+        min-height: 34px;
+        padding: 7px 13px !important;
+        border-radius: 20px !important;
+        font-size: 12px !important;
+        font-weight: 700;
+    }
+
+    /* ---------- SMALL BADGES ---------- */
+
+    /* #EditPriorityBadge,
+        #EditAssignedToNameBadge {
+            font-size: 11px !important;
+            padding: 6px 10px !important;
+            border-radius: 6px !important;
+            font-weight: 600;
+        }
+
+        #EditAssignedToNameBadge {
+            color: #52606d;
+            background: #f1f4f7 !important;
+        } */
+
+    /* ---------- ACTIVITY TIMELINE ---------- */
+
+    #ticketActivityTimeline {
+        position: relative;
+        padding: 5px 5px 5px 28px;
+    }
+
+        #ticketActivityTimeline::before {
+            content: "";
+            position: absolute;
+            top: 8px;
+            bottom: 8px;
+            left: 10px;
+            width: 1px;
+            background: #dce2e8;
+        }
+
+    .ticket-activity-item {
+        position: relative;
+        padding: 0 0 18px 18px;
+    }
+
+        .ticket-activity-item::before {
+            content: "";
+            position: absolute;
+            left: -23px;
+            top: 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid var(--ticket-primary);
+        }
+
+    /* ---------- CORRESPONDENCE ---------- */
+
+    /* #showTicketCorrBtn {
+            width: 100%;
+            min-height: 40px;
+            border: 1px solid var(--ticket-primary);
+            background: var(--ticket-primary);
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 7px !important;
+            box-shadow: none !important;
+        } */
+
+    #ticketCorrespondenceOffcanvas {
+        width: min(650px, 100vw) !important;
+        border-left: 1px solid var(--ticket-border);
+        box-shadow: -10px 0 30px rgba(15,23,42,.12);
+    }
+
+        #ticketCorrespondenceOffcanvas .offcanvas-header {
+            min-height: 60px;
+        }
+
+        #ticketCorrespondenceOffcanvas .offcanvas-title {
+            font-size: 14px !important;
+        }
+
+        #ticketCorrespondenceOffcanvas .offcanvas-body {
+            padding: 0;
+            background: #f7f9fb;
+        }
+
+
+
+
+
+        /* ---------- CORRESPONDENCE COMPOSER ---------- */
+
+        #ticketCorrespondenceOffcanvas .border-top {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            margin: 0 !important;
+            padding: 14px 18px !important;
+            background: #fff;
+            border-top: 1px solid var(--ticket-border) !important;
+        }
+
+    #TicketCorrespondence {
+        resize: none;
+        min-height: 80px;
+        border-radius: 8px;
+    }
+
+    #btnSendCorrespondence {
+        min-width: 90px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* ---------- FOOTER ---------- */
+
+    #editTicketModal .modal-footer {
+        min-height: 64px;
+        margin: 0 !important;
+        padding: 10px 24px;
+        background: #fff;
+        border-top: 1px solid var(--ticket-border) !important;
+        box-shadow: 0 -3px 12px rgba(15,23,42,.05);
+        z-index: 20;
+    }
+
+    #btnUpdateTicket {
+        min-width: 120px;
+        min-height: 40px;
+        border: 0;
+        border-radius: 7px !important;
+        /* background: var(--ticket-primary) !important; */
+        font-size: 12px;
+        font-weight: 700;
+        box-shadow: none !important;
+    }
+
+        #btnUpdateTicket:hover {
+            background: #0f3049 !important;
+        }
+
+    #userCorrespondenceContainer {
+        height: calc(100vh - 210px);
+        max-height: none !important;
+        padding: 20px;
+        overflow-y: auto;
+    }
+    /* ---------- RESPONSIVE ---------- */
+
+    @@media (max-width: 991.98px) {
+        #editTicketModal .modal-body
+
+    {
+        padding: 15px 12px 85px;
+    }
+
+    #editTicketModal .ticket-sidebar {
+        position: static;
+    }
+
+    #editTicketModal .modal-title {
+        font-size: 13px;
+    }
+
+    
+
+    @@media (max-width: 575.98px) {
+        #editTicketModal .modal-header
+
+    {
+        padding: 0 15px;
+    }
+
+    #editTicketModal .modal-footer {
+        padding: 10px 15px;
+    }
+
+    #editTicketModal .modal-body {
+        padding: 12px 10px 85px;
+    }
+
+    }
+</style>
+<div class="modal fade" id="editTicketModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen">
+        <div class="modal-content">
+            <!-- HEADER -->
+            <div class="modal-header bg-main text-white">
+                <div class="d-flex align-items-center min-width-0">
+                    <div class="me-3">
+                        <div class="rounded-circle
+                        bg-white bg-opacity-10
+                        d-flex align-items-center
+                        justify-content-center"
+                             style="width:38px;height:38px;">
+                            <i class="bi bi-ticket-detailed-fill"></i>
+                        </div>
+                    </div>
+                    <div class="min-width-0 d-flex">
+                        <div class="small text-white-75 me-2">
+                            TICKET
+                        </div>
+                        <h6 class="modal-title text-white-75 fw-bold mb-0"
+                            id="editTicketModalTitle">
+                            MIS-230
+                        </h6>
+                    </div>
+                </div>
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+            <!-- BODY -->
+            <div class="modal-body position-relative" data-bs-spy="scroll">
+                <div class="row g-0">
+                    <!-- =========================================
+                    MAIN CONTENT
+                    ========================================== -->
+                    <div class="col-7">
+                        <div class="h-100">
+                            <form id="editTicketForm" novalidate>
+                                <!-- USER REQUEST -->
+                                <div class="card h-100">
+                                    <div class="card-header section-title d-flex align-items-center justify-content-between">
+                                        <span>
+                                            Details
+                                        </span>
+                                        <div class="form-check form-switch mb-0 d-none">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   id="toggleEditUserRequest" />
+                                            <label class="form-check-label"
+                                                   for="toggleEditUserRequest">
+                                                Edit mode
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row g-3">
+                                            <!-- SUBJECT -->
+                                            <div class="col-12">
+                                                <label class="form-label">
+                                                    Ticket Subject
+                                                    <span class="text-danger">*</span>
+                                                </label>
+                                                <input id="ticketSubject"
+                                                       class="form-control-plaintext"
+                                                       disabled>
+                                            </div>
+                                            <!-- REQUESTED BY -->
+                                            <div class="col-lg-6 col-md-6">
+                                                <label class="form-label">
+                                                    Requested By
+                                                </label>
+                                                <input id="editRequestedByCode"
+                                                       class="d-none">
+                                                <input id="editRequestedByName"
+                                                       class="form-control-plaintext text-muted">
+
+                                            </div>
+                                            <!-- REQUESTED DATE -->
+                                            <div class="col-lg-6 col-md-6">
+                                                <label class="form-label">
+                                                    Requested Date
+                                                </label>
+                                                <input id="displayRequestedDate"
+                                                       class="form-control-plaintext text-muted"
+                                                       disabled>
+                                                <input id="editRequestedDate"
+                                                       name="editRequestedDate"
+                                                       type="date"
+                                                       class="form-control d-none">
+                                            </div>
+                                            <!-- DESCRIPTION -->
+                                            <div class="col-12">
+                                                <label for="editTicketDescription"
+                                                       class="form-label">
+                                                    Description
+                                                </label>
+                                                <textarea id="editTicketDescription"
+                                                          class="form-control"
+                                                          placeholder="Detailed description">
+                                    </textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- =========================================
+                    RIGHT SIDEBAR
+                    ========================================== -->
+                    <div class="col-5">
+                        <div class="h-100">
+                            <div id="userCards" class="d-flex flex-row pb-0">
+                                <!-- STATUS -->
+                                <div class="w-25 h-75">
+                                    <div class="card">
+                                        <div class="card-header section-title d-flex align-items-center justify-content-left">
+                                            <i class="bi bi-activity me-2"></i> <span> Status </span>
+                                        </div>
+                                        <div class="card-body text-end p-3 h-100">
+                                            <span id="StatusBadge" class="badge text-wrap d-block rounded-pill p-3"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- ASSIGNED TO -->
+                                <div class="w-25 mx-2 h-75">
+                                    <div class="card">
+                                        <div class="card-header section-title d-flex align-items-center justify-content-left">
+                                            <i class="bi bi-person-check me-2"></i> <span> Assigned To </span>
+                                        </div>
+                                        <div class="card-body text-end p-3 h-100">
+                                            <span id="AssignedToNameBadge" class="badge text-wrap d-block rounded-pill p-3"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PRIORITY LEVEL -->
+                                <div class="w-25 me-2 h-75">
+                                    <div class="card">
+                                        <div class="card-header section-title d-flex align-items-center justify-content-left">
+                                            <i class="bi bi-flag me-2"></i> <span> Priority Level </span>
+                                        </div>
+                                        <div class="card-body text-end p-3 h-100">
+                                            <span id="PriorityBadge" class="badge text-wrap d-block rounded-pill p-3">Low</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- TASK TYPE -->
+                                <div class="w-25 h-75">
+                                    <div class="card">
+                                        <div class="card-header section-title d-flex align-items-center justify-content-left">
+                                            <i class="bi bi-list-task me-2"></i> <span> Task Type </span>
+                                        </div>
+                                        <div class="card-body text-end p-3 h-100">
+                                            <span id="TaskTypeBadge" class="badge text-wrap bg-main d-block rounded-pill p-3">Software Bug</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-row">
+                                <div class="card w-75">
+                                    <div class="card-header section-title d-flex align-items-center justify-content-between">
+                                        <span class="me-2">
+                                            Attachments
+                                        </span>
+                                        <button id="addAttachmentBtn"
+                                                type="button"
+                                                class="btn py-1 btn-sm btn-outline-main">
+                                            <i class="bi bi-plus text-small me-1"></i>
+                                            ADD
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <!-- Hidden file input for edit modal -->
+                                        <input id="editTicketAttachments" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
+                                        <div id="attachmentsPreviewContainer"
+                                             class="mt-2" style="height: 180px !important;overflow-y: scroll !important;">
+                                            <!-- Existing attachment renderer -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-7">
+                        <div class="card">
+                            <div class="card-header section-title">
+                                <i class="bi bi-chat-left-text-fill ms-2"></i>
+                                Correspondence
+                            </div>
+                            <div class="card-body bg-grey-50 bg-opacity-50 p-4">
+                                <div id="userCorrespondenceAlert" class="d-none">
+                                </div>
+                                <div id="userCorrespondenceContainer" style="max-height: 450px !important; overflow-y: scroll">
+                                </div>
+                            </div>
+                            <div class="card-footer p-4 bottom-0 position-sticky bg-white border-top">
+
+                                <!-- Textarea input field -->
+                                <textarea id="userCorrespondenceField" style="height: 150px !important;" type="text" class="form-control form-control-sm p-3 w-100 mb-2" placeholder="Correspondence here..."></textarea>
+                                <!-- File input element (Hidden) -->
+                                <input id="userCorrespondenceAttachmentInput" type="file" class="d-none" multiple accept=".png,.jpeg,.jpg,.gif,.pdf,.xls,.xlsx" />
+                                <div class="card">
+                                    <div class="d-flex flex-column" id="userCorrespondenceAttachmentSelectedFileContainer"></div>
+                                </div>
+                                <!-- Action Buttons Row -->
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <!-- Attachment button moved next to actions or bottom-left depending on your design logic -->
+                                        <button type="button" id="addUserCorrespondenceAttachmentBtn" class="btn btn-sm btn-link p-0 text-decoration-underline text-main fw-bold">
+                                            <i class="bi bi-paperclip me-1"></i>ADD ATTACHMENT
+                                        </button>
+                                    </div>
+                                    <div class="ms-auto">
+                                        <button type="button" id="clearUserCorrespondenceBtn" class="btn btn-danger btn-sm me-2">
+                                            <i class="bi bi-arrow-clockwise me-1"></i> Clear
+                                        </button>
+                                        <button id="postUserCorrespondenceBtn" type="button" class="btn btn-main btn-sm">
+                                            <i class="bi bi-send me-2"></i>Post
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>            <!-- FOOTER -->
+            <div class="modal-footer position-sticky mb-2 border-0 d-flex flex-row">
+                <button type="button" id="updateTicketBtn" class="btn btn-danger rounded-1 float-start mb-0">
+                    Update
+                    <i class="bi bi-cloud-arrow-up ms-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

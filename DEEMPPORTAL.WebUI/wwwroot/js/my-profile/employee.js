@@ -132,8 +132,8 @@ async function getCurrentUserLoggedInOrgCode() {
     let res = data.ORG_CODE;
     return res;
 }
-function validateTab(activeTab) {
-    let validated = false;
+async function validateTab(activeTab) {
+    var validated = false;
     let fieldsToValidate = [];
 
     // 1. Determine which fields to check based on the active tab
@@ -159,21 +159,24 @@ function validateTab(activeTab) {
         $el.removeClass("is-invalid");
         const oldTooltip = bootstrap.Tooltip.getInstance($el[0]);
         if (oldTooltip) oldTooltip.dispose();
+        console.log($el.val().trim() === "")
+            if ($el.val().trim() === "" || $el.val().trim() === null) {
+                
+                $el.addClass("is-invalid");
 
-        if ($el.val().trim() === "") {
-            validated = false;
-            $el.addClass("is-invalid");
+                // 3. Create the white tooltip with custom message
+                new bootstrap.Tooltip($el[0], {
+                    title: validationConfig[selector],
+                    placement: "right",
+                    trigger: "manual",
+                    customClass: "white-tooltip"
+                }).show();
+                validated = false;
+            } else {
+                $el.addClass("is-valid");
+                validated = true;
 
-            // 3. Create the white tooltip with custom message
-            new bootstrap.Tooltip($el[0], {
-                title: validationConfig[selector],
-                placement: "right",
-                trigger: "manual",
-                customClass: "white-tooltip"
-            }).show();
-        } else {
-            $el.addClass("is-valid");
-        }
+            }
     });
 
     return validated;
@@ -183,14 +186,14 @@ async function submitSaveChanges(element) {
   const form = element.closest("form");
   const token = $(form).find("input[name='__RequestVerificationToken']").val()
   //const isValid = validateForm(gActivePanel)
-  const isValid = validateTab(gActivePanel)
+  const isValid = await validateTab(gActivePanel)
   const fd = new FormData(form)
   console.log(gActivePanel)
   //if (!isValid) {
   //  toastr.error("Please enter all the required fields.", "Required")
   //  return
   //}
-
+    console.log(isValid)
     if (isValid) {
         disableForm("frmEmployeeProfile", true)
         try {

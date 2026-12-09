@@ -154,9 +154,10 @@ function createTicketSelectOptions(selector, data) {
             $("#select-organization").empty().append(html);
             break;
         case "select-location":
-
+            let org_code = $('#select-organization').val();
             for (const item of data) {
                 if (item.VALUE == 1) html += `<option selected value="${item.VALUE}">${item.TEXT}</option>`
+                
                 else html += `<option value="${item.VALUE}">${item.TEXT}</option>`
             }
             $("#select-location").empty().append(html);
@@ -197,8 +198,8 @@ function generateTicketEmailParams(ticket) {
         TicketDescription: ticket.TicketDescription,
         TaskTypeName: ticket.TaskTypeName,
         TicketId: ticket.TicketId,
-        //ManagerEmailId: ticket.ManagerEmailId,
-        ManagerEmailId: "radhika@dahbashi.com",
+        ManagerEmailId: ticket.ManagerEmailId,
+        //ManagerEmailId: "radhika@dahbashi.com",
         RequestedByEmail: ticket.RequestedByEmail,
         TicketNo: ticket.TicketNo,
         StringTicketId: ticket.StringTicketId,
@@ -214,8 +215,8 @@ function closeEmailModal() {
 }
 function showTicketAttachmentList(attachments) {
     let attachmentList = '';
-    const editUserSwitch = document.getElementById('toggleEditUserRequest');
-    const isSwitchOn = editUserSwitch.checked;
+    //const editUserSwitch = document.getElementById('toggleEditUserRequest');
+    //const isSwitchOn = editUserSwitch.checked;
     if (attachments.length >= 1) {
         attachments.forEach(function (i) {
             let imgThumbnail = '';
@@ -634,7 +635,7 @@ function insertNewRow(response) {
             row: response,
 
         })
-        ticketsTable.bootstrapTable('uncheck', 1)
+        //ticketsTable.bootstrapTable('uncheck', 1)
         ticketsTable.bootstrapTable('check', 0)
     }
 async function getCreateTicketSelectOptions() {
@@ -779,11 +780,11 @@ function loadingUploadAttachmentButton() {
                 Uploading Attachment...`);
     }
 function loadingSubmitEditButton() {
-        $("#btnUpdateTicket").prop('disabled', true).empty().append(`<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        $("#updateTicketBtn").prop('disabled', true).empty().append(`<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
                 Updating ...`);
     }
 function enableSubmitEditButton() {
-        $("#btnUpdateTicket").prop('disabled', false).empty().append('Update Ticket');
+    $("#updateTicketBtn").prop('disabled', false).empty().append('Update Ticket');
     }
 function disableSubmitButton() {
         $("#submitTicket").prop('disabled', true).empty().append('Submit Ticket');
@@ -1013,13 +1014,17 @@ async function submitNewTicket() {
     loadingSubmitButton();
     let params = getCreateTicketParams();
     console.log(params)
-    //return;
+    //CREATE NEW TICKET REQUEST
     let newTicket = await createTicket(params);//send create ticket request
+    //IF CREATE TICKET RESPONSE IS NULL
     if (!newTicket) {
             toastr.error(newTicket.message, "Error")
             return;
-    } else {
-
+    }
+    //IF CREATE TICKET SUCCESSFUL
+    else {
+        //INSERT THE NEWLY CREATED TICKET TO THE TICKETS TABLE
+        insertNewRow(newTicket);
             toastr.success("You have successfully submitted a New Ticket - " + newTicket.StringTicketId, "Success", {
                 timeOut: 3000,
             });
@@ -1452,7 +1457,7 @@ function isValidFileSize(file) {
 function renderFilePreview(file) {
     console.log(file)
     const fileItem = document.createElement("div");
-    fileItem.className = "file-preview-item";
+    fileItem.className = "file-preview-item py-3";
     fileItem.setAttribute('type', 'button');
     //fileItem.setAttribute('onclick', 'showPreview(event)');
 
@@ -1505,9 +1510,9 @@ function renderFilePreview(file) {
     fileItem.appendChild(fileInfo);
     fileItem.appendChild(removeBtn);
 
-    //if (activeAttachmentContainer == 'add') previewContainer.appendChild(fileItem);
-    //else attachmentsPreviewContainer.append(fileItem);
-    activeFileSelectorEl.append(fileItem);
+    if (activeAttachmentContainer == 'add') previewContainer.appendChild(fileItem);
+    else attachmentsPreviewContainer.append(fileItem);
+    //activeFileSelectorEl.append(fileItem);
 }
 function handleFiles(files) {
     for (let file of files) {

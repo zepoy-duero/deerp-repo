@@ -1,6 +1,7 @@
 ﻿using DEEMPPORTAL.Domain;
 using DEEMPPORTAL.Domain.Ticket;
 using System.Data;
+using System.Security.Claims;
 
 namespace DEEMPPORTAL.Application.Ticket;
 
@@ -9,6 +10,7 @@ public interface ITicketRepository
     Task<IEnumerable<TicketResponse>> GetAllTicketAsync(int OrgCode, int LocCode, int DeptCode);
     Task<IEnumerable<TicketResponse>> GetFilteredTicketAsync(int UserCode);
     Task<IEnumerable<TicketSelectOptions>> GetAssigneeOptionsAsync(int OrgCode, int LocCode, int DeptCode);
+    Task<string> GetDeptManagerNameAsync(int userCode);
     Task<IEnumerable<TicketSelectOptions>> GetDurationUnitOptionsAsync();
     Task<IEnumerable<TicketSelectOptions>> GetModuleOptionsAsync(int OrgCode, int LocCode, int DeptCode);
     Task<IEnumerable<TicketSelectOptions>> GetTicketDepartmentOptionsAsync(int OrgCode, int LocCode);
@@ -19,6 +21,8 @@ public interface ITicketRepository
     Task<TicketResponse> CreateTicketAsync(CreateTicketParams request);
     Task<bool> SendEmailNotificationAsync(TicketEmailNotification request);
     Task<bool> SendManagementEmailNotificationAsync(EmailNotificationParams request);
+    //string GenerateApprovalToken(EmailNotificationParams mapModel);
+    //ClaimsPrincipal? ValidateApprovalToken(string token);
     Task<TicketResponse> UpdateTicketAsync(UpdateTicketParams ticket);
 
     // Accept prepared DataTable representing TVP for upload
@@ -41,4 +45,5 @@ public interface ITicketRepository
     Task<bool> UploadCorrespondenceAttachmentsAsync(DataTable dt);
     Task<IEnumerable<CorrespondenceAttachmentsResponse>> GetCorrespondenceAttachmentsAsync(int TicketId);
     Task<CorrespondenceAttachmentsResponse> GetCorrespondenceAttachmentAsync(int attachmentId);
+    Task<IEnumerable<TicketSelectOptions>> GetManagmentAuthorizedUserListAsync();
 }

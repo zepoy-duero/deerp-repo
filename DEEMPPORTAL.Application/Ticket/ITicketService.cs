@@ -3,6 +3,7 @@ using DEEMPPORTAL.Domain.HR;
 using DEEMPPORTAL.Domain.Support;
 using DEEMPPORTAL.Domain.Ticket;
 using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
 
 namespace DEEMPPORTAL.Application.Ticket
 {
@@ -47,5 +48,9 @@ namespace DEEMPPORTAL.Application.Ticket
         Task<bool> UploadCorrespondenceAttachmentsAsync(int CorrespondenceId, int TicketId, List<IFormFile>? CorrespondenceAttachments);
         Task<IEnumerable<CorrespondenceAttachmentsResponse>> GetCorrespondenceAttachmentsAsync(int TicketId);
         Task<CorrespondenceAttachmentsResponse> GetCorrespondenceAttachmentAsync(int attachmentId);
+        Task<IEnumerable<TicketSelectOptions>> GetManagmentAuthorizedUserListAsync();
+        Task<string> GetDeptManagerNameAsync(int userCode);
+        string GenerateApprovalToken(int TicketId, string RecipientName);
+        ClaimsPrincipal? ValidateApprovalToken(string token);
     }
 }

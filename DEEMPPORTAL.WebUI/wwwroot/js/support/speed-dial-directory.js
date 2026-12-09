@@ -25,20 +25,20 @@ $(async function () {
     $("#select-organization").on("change", async () => {
         filterParams.orgCode = $("#select-organization").val()
         filterParams.locCode = 0;
-        showSpinner();
+        showTableSpinner()
         await loadLocations();
         console.log(filterParams);
         await loadSpeedDialDirectory(filterParams);
     });
     $("#select-location").on("change", async () => {
-        showSpinner();
+        showTableSpinner()
         filterParams.orgCode = $("#select-organization").val();
         filterParams.locCode = $("#select-location").val();
         await loadSpeedDialDirectory(filterParams);
     });
     $("#searchString").on("keyup", async () => {
         filterParams.searchString = $("#searchString").val()
-        showSpinner()
+        showTableSpinner()
         await loadSpeedDialDirectory(filterParams)
     });
     $("#exportToExcel").on("click", async () => {

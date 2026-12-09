@@ -19,7 +19,14 @@
     //    // Ensure top standard resets so custom bottom rule is honored cleanly
     //    modalDialog.style.top = 'auto';
     //});
-
+    $("#reviewedDate").on("click", function (e) {
+        e.preventDefault()
+        $("#reviewedDateHidden").trigger('click', function () {
+            $("#reviewedDateHidden").on('change', function (){
+                $("#reviewDate").val($(this).val());
+            })
+        });
+    })
     // DOWNLOAD ATTACHMENT
     // Note: downloadAttachment() is defined in ticket.js
 
@@ -78,7 +85,9 @@
         let value = $(this).data("value");
 
         $("#moduleDropdownSelect").html(text);
+
         $("#selectModule").val(value);
+        $("#moduleDropdownSelect").val(text);
 
         $(".dropdown-menu").removeClass("show");
     });
@@ -249,17 +258,22 @@
     // Drag events
     $("#dropZone").on("dragover", (e) => {
         e.preventDefault();
+  
+        e.stopPropagation();
         dropZone.classList.add("dragover");
     });
 
-    $("#dropZone").on("dragleave", () => {
+    $("#dropZone").on("dragleave", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         dropZone.classList.remove("dragover");
     });
 
     $("#dropZone").on("drop", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         dropZone.classList.remove("dragover");
-        handleFiles(e.dataTransfer.files);
+        handleFiles(e.originalEvent.dataTransfer.files);
     });
     $(window).on("paste", (e) => {
         // Get items from the clipboard (using originalEvent for jQuery compatibility)
@@ -313,22 +327,22 @@
         renderDropdown(filtered);
         $("#employeedropdown").show();
     });
-    $("#updateTicket").on("click", async function (event) {
-        event.preventDefault();
+    //$("#updateTicket").on("click", async function (event) {
+    //    event.preventDefault();
 
-        if (!validateFirst()) {
-            toastr.error("All fields are required!", 'Validation failed', {
-                timeOut: 3000,
-            });
-        } else {
+    //    if (!validateFirst()) {
+    //        toastr.error("All fields are required!", 'Validation failed', {
+    //            timeOut: 3000,
+    //        });
+    //    } else {
 
-            try {
+    //        try {
 
-            } catch (error) {
+    //        } catch (error) {
 
-            }
-        }
-    });
+    //        }
+    //    }
+    //});
     $("#cancelUploadAttachment").on("click", function () {
     
         $("#createTicketModal").modal('show');
@@ -434,19 +448,59 @@
         $("#LocCode").val($(this).val());
 
     });
-    $("#btnUpdateTicket").on("click", async function () {
+    $("#updateTicketBtn").on("click", async function () {
         loadingSubmitEditButton();
-        const updateParams = getUpdateTicketParams();
+        var updateParams = {
+            TicketId: selectedTicket.TicketId, //user request
+            OrgCode: selectedTicket.OrgCode,
+            LocCode: selectedTicket.LocCode,
+            DeptCode: selectedTicket.DeptCode,
+            TicketNo: selectedTicket.TicketNo,
+            RequestedByCode: $("#editRequestedByCode").val() ?? selectedTicket.RequestedByCode,
+            RequestedByName: $("#editRequestedByName").val() ?? selectedTicket.RequestedByName,
+            RequestedDate: $("#editRequestedDate").val() ?? selectedTicket.RequestedDate,
+            TicketSubject: $("#ticketSubject").val() ?? selectedTicket.TicketSubject,
+           
+            TicketDescription: $("#editTicketDescription").summernote('code'),
+            //assignment
+            AssignedToCode: $("#assignedToCode").val(), 
+            AssignedToName: $("#assignedToName").val(),
+            PriorityCode: $("#priorityCode").val(),
+            ModuleName: $("#moduleDropdownSelect").html(),
+            TaskTypeCode: $("#taskTypeCode").val(),
+            TicketDuration: $("#ticketDuration").val(),
+            TicketDurationUnit: $("#ticketDurationUnit").val() ? $("#ticketDurationUnit").val() : 'Days',
+            StartDate: $("#startDate").val(),
+            FinishDate: $("#finishDate").val(),
+            StatusCode: $("#statusCode").val(),
+            //approval
+            ApproveByManager: $("#approveByManager").val() ? true : false,
+            IsManagementApproval: $("#isManagementApproval").is('checked'),
+            ManagerEmailId: selectedTicket.ManagerEmailId,
+            RequestedByEmail: selectedTicket.RequestedByEmail,
+            //review and release
+            VersionNo: $("#versionNo").val(),
+            UpdatedBy: CurrentUser.EMP_NAME, //reviews
+            UpdatedDate: $("#updatedDate").val(),
+            ReviewedBy: $("#reviewedByName").val(),
+            ReviewedDate: $("#reviewedDateHidden").val(),
+            Remarks: $("#remarks").val(),
+            ManagerEmailId: selectedTicket.ManagerEmailId,
+            RequestedByEmail: selectedTicket.RequestedByEmail
+
+        };
+        //const updateParams = getUpdateTicketParams();
         console.log(updateParams)
         console.log(Object.keys(updateParams).length)
         //return 1;
         try {
 
-            let response = await $.post(`tickets/update-ticket`, updateParams);
+            let response = await $.post(`${gBaseUrl}/update-ticket`, updateParams);
             console.log(response)
             selectedTicket = response;
             //UPDATE THE FORM VALUES ON THE OPEN MODAL
             updateModalFormValues(response)
+
             ticketsTable.bootstrapTable('updateByUniqueId', {
                 id: response.TicketId,
                 row: response,
@@ -495,6 +549,7 @@
         await setAssignmentFormValue(row);
         await setApprovalsFormValue(row);
         await setReviewFormValue(row);
+
         $editTicketModal.modal('show');
         
         await loadTicketAttachments(row.TicketId);
@@ -591,19 +646,31 @@
         $("#reviewedDate").prop('disabled', function (i, val) {
             return !val; // Toggles the current state
         });
+        $("#reviewedDate,#reviewedDateHidden").toggleClass('d-none')
         $("#versionNo").prop('disabled', function (i, val) {
             return !val; // Toggles the current state
         });
         $("#remarks").prop('disabled', function (i, val) {
             return !val; // Toggles the current state
         });
-        $("#internalCorrespondenceField").prop('disabled', function (i, value) {
-            return !value;
-        })
-        $("#addCorrespondenceBtn").toggleClass('d-none')
-        $("#addCorrespondenceAttachmentBtn").toggleClass('d-none')
+        //$("#internalCorrespondenceField").prop('disabled', function (i, value) {
+        //    return !value;
+        //})
+        //$("#addCorrespondenceBtn").toggleClass('d-none')
+        //$("#addCorrespondenceAttachmentBtn").toggleClass('d-none')
+        $("#internalCorrespondenceEditElements").toggleClass('d-none')
+            $("#internalCorrespondenceField").focus();
+        
+
     });
     
+
+}
+
+function showUpdateTicketUserView() {
+
+}
+function showUpdateTicketDevView() {
 
 }
 function updateModalFormValues(ticket) {
@@ -657,7 +724,7 @@ function getReviewAndReleaseFieldValues() {
         UpdatedBy: CurrentUser.EMP_NAME, //reviews
         UpdatedDate: $("#updatedDate").val(),
         ReviewedBy: $("#reviewedByName").val(),
-        ReviewedDate: $("#reviewedDate").val(),
+        ReviewedDate: $("#reviewedDateHidden").val(),
         Remarks: $("#remarks").val(),
         ManagerEmailId: selectedTicket.ManagerEmailId,
         RequestedByEmail: selectedTicket.RequestedByEmail
@@ -739,10 +806,12 @@ async function setAssignmentFormValue(row) {
     //$("EditTicketPriority").empty().html('High')
     //MODULE
     $("#moduleName").val(row.ModuleName);
+    $("#moduleDropdownSelect").html(row.ModuleName ? row.ModuleName : 'None selected');
     //TASKTYPE
     $("#taskTypeCode").val(row.TaskTypeCode ? row.TaskTypeCode : 1);
     $("#taskTypeName").val(row.TaskTypeName ? row.TaskTypeName : 'None selected');
     $("#typeDropdownSelect").html(row.TaskTypeName ? row.TaskTypeName : 'None selected');
+    
     //DURATION
     $("#ticketDuration").val(row.TicketDuration ? row.TicketDuration : 0);
     $("#ticketDurationUnit").val(row.TicketDurationUnit ? row.TicketDurationUnit : 'Day');
@@ -760,8 +829,12 @@ async function setApprovalsFormValue(row) {
     //APPROVALS
     $("#deptName").val(row.DeptName ? row.DeptName : 'Not yet Updated');
     $("#approveByManager").val(row.ApproveByManager ? 1 : 0);
-    $("#displayDeptMgnrName").text(await $.get(`MyTickets/get-dept-manager-name`,
-        { ORG_CODE: row.ORG_CODE, LOC_CODE: row.LOC_CODE, DEPT_CODE: row.DEPT_CODE }))
+   
+    let deptMngrName = await $.get(`management-approval/get-dept-manager-name`, { userCode: 159 });
+    //let deptMngrName = await $.get(`management-approval/get-dept-manager-name`, { orgCode: row.OrgCode, locCode: row.LocCode, deptCode: row.DeptCode, });
+    console.log(deptMngrName)
+   
+    $("#displayDeptMgnrName").text(`Department Manager(${deptMngrName})`);
     $("#isManagementApproval").prop('checked', row.IsManagementApproval ? row.IsManagementApproval : 0);
     $("#managerEmailId").val(row.ManagerEmailId ? row.ManagerEmailId : '');
     $("#requestedByEmail").val(row.RequestedByEmail ? row.RequestedByEmail : '');
@@ -771,11 +844,14 @@ async function setApprovalsFormValue(row) {
     $("#approvalStatus").val('Pending');
 }
 async function setReviewFormValue(row) {
+    console.log(row)
     //REVIEW/RELEASE
     //$("#reviewedByName").val(row.ReviewedBy ? row.ReviewedBy : CurrentUser.EMP_NAME)
     $("#reviewedByName").val(row.ReviewedBy ? row.ReviewedBy : '')
 
-    $("#reviewedDate").val(row.Reviewed_Date ? row.reviewDate : '');
+    $("#reviewedDate").val(row.ReviewedDate ? moment(row.ReviewedDate).format('L') : 'Not yet reviewed');
+    //$("#reviewedDateHidden").val(row.ReviewedDate ? moment(row.ReviewedDate).format('LL') : '');
+   
     //$("#reviewedDate").val(row.Reviewed_Date ? row.reviewDate : moment().format("YYYY-MM-DD"));
     $("#versionNo").val(row.VersionNo ? row.VersionNo : '');
     $("#remarks").val(row.Remarks ? row.Remarks : '');
@@ -803,13 +879,22 @@ function resetEditMode() {
     const section3 = document.getElementById('toggleEditApprovals');
     const section4 = document.getElementById('toggleEditReview');
 
-    const s1 = section1.checked;
-    const s2 = section2.checked;
-        const s3 = section3.checked;
-        const s4 = section4.checked;
-    
-    
-
+    let s1 = null
+    let s2 = null
+    let s3 = null;
+    let s4 = null;
+    if (section1) {
+        s1 = section1.checked;
+    } 
+    if (section2) {
+        s2 = section2.checked;
+    } 
+    if (section3) {
+        s3 = section3.checked;
+    } 
+    if (section4) {
+        s4 = section4.checked;
+    } 
 
     if (s1) {
         $("#toggleEditUserRequest").prop('checked', false).trigger('change');

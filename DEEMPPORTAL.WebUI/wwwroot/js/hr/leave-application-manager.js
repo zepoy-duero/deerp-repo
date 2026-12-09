@@ -557,7 +557,7 @@ function submitSaveLeave(element) {
   const isValid = validateForm(form)
   const fd = new FormData()
   let confirmMessage = "";
-
+  
   const attachment = $(form).find("#inpFileAttachment")[0]
 
   fd.append("ATTACHMENT", attachment && attachment.files ? attachment.files[0] : null)
@@ -566,7 +566,8 @@ function submitSaveLeave(element) {
   $.each(data, function (_, field) {
     fd.append(field.name, field.value)
   })
-
+    console.log(fd)
+   
   if (!isValid) {
     toastr["error"]("Please enter all the required fields.", "Required")
     return
@@ -593,7 +594,8 @@ function submitSaveLeave(element) {
       processData: false,
       contentType: false
     })
-      .done(function (rowsAffected) {
+        .done(function (rowsAffected) {
+          console.log(rowsAffected)
         if (rowsAffected > 0) {
           if (!gIsUpdate) {
             toastr["success"]("A new record has been created.", "Created Successfully")
